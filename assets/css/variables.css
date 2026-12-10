@@ -6,8 +6,8 @@
    font que l'employer.
 
    Les noms décrivent le RÔLE (fond, encre, trait) et jamais la
-   couleur elle-même, pour que le thème sombre puisse réutiliser
-   exactement les mêmes noms en changeant seulement les valeurs.
+   couleur elle-même, pour que le thème sombre réutilise exactement
+   les mêmes noms en changeant seulement les valeurs.
 
    À charger en premier : une variable doit être définie avant
    d'être utilisée.
@@ -28,13 +28,20 @@
     --trait:        #D8D3C6;
     --trait-fort:   #C2BCAB;
 
+    /* Le bloc sombre : barre de navigation, panneau de contact.
+       C'est l'inverse exact du fond, pas une teinte à part. */
+    --bloc:         #141310;
+    --bloc-2:       #26241F;
+    --sur-bloc:     #F2EFE8;   /* 16,2:1 sur --bloc */
+    --sur-bloc-2:   #A8A296;   /*  7,3:1 sur --bloc */
+
     /* ========================================================
        COULEURS — encre
        ========================================================
        Ratios mesurés sur --fond. Minimum WCAG AA : 4,5:1. */
-    --encre:        #141310;   /* principal    — 15,8:1 */
-    --encre-2:      #46433B;   /* secondaire   —  9,4:1 */
-    --encre-3:      #6B675D;   /* tertiaire    —  5,1:1 */
+    --encre:        #141310;   /* principal    — 16,2:1 */
+    --encre-2:      #46433B;   /* secondaire   —  8,6:1 */
+    --encre-3:      #636056;   /* tertiaire    —  5,5:1 ; 4,5:1 sur --surface-2 */
 
     /* ========================================================
        COULEURS — accent cinabre
@@ -45,31 +52,14 @@
 
        --sur-accent est la couleur du texte POSÉ SUR l'accent.
        C'est elle qui s'inverse d'un thème à l'autre, pas l'accent. */
-    --accent:       #A63A22;   /* 5,9:1 sur --fond */
+    --accent:       #A63A22;   /* 5,6:1 sur --fond */
     --accent-vif:   #C4462A;   /* survol */
     --accent-voile: rgba(166, 58, 34, 0.09);
-    --sur-accent:   #F2EFE8;   /* 5,4:1 sur --accent */
+    --sur-accent:   #F2EFE8;   /* 5,6:1 sur --accent */
 
     /* Couleur du signal « à compléter » */
-    --attente:      #7A5A12;   /* 5,3:1 sur --fond */
+    --attente:       #7A5A12;  /* 5,5:1 sur --fond */
     --attente-voile: rgba(122, 90, 18, 0.09);
-
-    /* ========================================================
-       LA SCÈNE 3D
-       ========================================================
-       Lues par scene-3d.js via getComputedStyle, pour que le
-       CSS reste la seule source de vérité des couleurs. Elles
-       changent donc avec le thème sans dupliquer les valeurs
-       dans le JavaScript.
-
-       --verre       : teinte de la coque
-       --graphe      : teinte du réseau de nœuds à l'intérieur
-       --iris-a / -b : les deux extrêmes de l'irisation, mélangés
-                       par le shader selon l'angle de vue */
-    --verre:        #1B1A17;
-    --graphe:       #A63A22;
-    --iris-a:       #3E6FB0;
-    --iris-b:       #C4462A;
 
     /* ========================================================
        ESPACEMENT
@@ -90,53 +80,88 @@
     --e10: 144px;
     --e11: 220px;
 
+    /* Respiration verticale entre deux sections. Elle se resserre
+       sur petit écran sans qu'on ait à écrire une media query. */
+    --souffle: clamp(96px, 13vh + 48px, 200px);
+
     /* ========================================================
        TYPOGRAPHIE
        ========================================================
-       Deux familles, pas trois. Le serif porte les titres et
-       donne le registre ; la grotesque porte tout le reste. */
-    --titre:  'Instrument Serif', Georgia, 'Times New Roman', serif;
-    --texte:  'Inter', system-ui, -apple-system, sans-serif;
+       Deux familles, pas trois, toutes deux variables et
+       auto-hébergées : aucune requête vers un tiers.
+
+       Archivo porte les titres. C'est une grotesque à chasse
+       variable : elle encaisse les très grands corps sans se
+       liquéfier, et son axe de largeur permet d'élargir les
+       titres géants pour qu'ils occupent vraiment l'écran.
+
+       Space Grotesk porte tout le reste. Lisible en petit corps,
+       avec des chiffres et des capitales qui ont du caractère —
+       utile sur un site qui affiche beaucoup de numéros. */
+    --titre:  'Archivo', 'Helvetica Neue', Arial, sans-serif;
+    --texte:  'Space Grotesk', system-ui, -apple-system, sans-serif;
+
+    /* Valeurs de l'axe `wdth` d'Archivo, qui va de 62 à 125.
+       Plus le corps est grand, plus on peut élargir : un titre
+       géant élargi occupe l'écran, un petit titre élargi devient
+       mou. */
+    --large-geant:  112;
+    --large-titre:  104;
 
     /* clamp(plancher, valeur souple, plafond) : la taille suit la
        largeur de l'écran sans jamais sortir des bornes, ce qui
        évite d'écrire une taille par media query. */
-    --t-micro: 11px;                        /* labels capitales, numéros */
+    --t-micro: 11px;                                /* labels capitales, numéros */
     --t-petit: 13px;
     --t-base:  clamp(15px, 0.35vw + 14px, 17px);
-    --t-lead:  clamp(18px, 0.8vw + 15px, 24px);   /* chapôs */
-    --t-h3:    clamp(19px, 0.6vw + 17px, 24px);
-    --t-h2:    clamp(30px, 3.2vw + 16px, 60px);
-    /* Le nom sur l'accueil. Le plancher est haut volontairement :
-       à 13vw sur un écran de 375 px, le titre retombait à 49 px et
-       n'avait plus rien d'un titre d'accueil. */
-    --t-geant: clamp(68px, 13vw, 210px);
+    --t-lead:  clamp(19px, 0.9vw + 15px, 26px);     /* chapôs */
+    --t-h3:    clamp(20px, 0.7vw + 17px, 27px);
+    --t-h2:    clamp(34px, 4.6vw + 10px, 84px);     /* titres de section */
+    --t-ligne: clamp(26px, 3.2vw + 12px, 58px);     /* lignes d'accordéon et de frise */
+
+    /* Le nom sur l'accueil.
+       La borne haute est calculée, pas choisie : la ligne la plus
+       longue, CHALLAYE, mesure environ 6,8 fois le corps à la
+       largeur 112. Pour qu'elle tienne dans la page moins ses deux
+       gouttières, le corps ne peut pas dépasser (largeur utile)/6,8.
+       12,6vw laisse une marge confortable à toutes les largeurs,
+       et 200px plafonne sur les très grands écrans.
+
+       Sous 700 px, c'est l'axe de largeur qui est resserré plutôt
+       que le corps : un titre étroit et grand tient mieux l'écran
+       qu'un titre large et petit. */
+    --t-geant: clamp(52px, 12.6vw, 200px);
+
+    /* Le bandeau défilant. */
+    --t-bandeau: clamp(32px, 4.6vw, 72px);
 
     --g-normal:   400;
     --g-moyen:    500;
     --g-semi:     600;
+    --g-gras:     700;
 
     /* Hauteurs de ligne */
-    --i-geant: 0.84;
-    --i-titre: 1.02;
+    --i-geant: 0.82;
+    --i-titre: 0.94;
     /* Employée par les chapôs et les titres de niveau 3. Elle était
        à 1,22 : correct pour un titre d'une ligne, trop serré pour un
        chapô de trois ou quatre lignes à 24 px. */
-    --i-serre: 1.32;
-    --i-base:  1.65;
+    --i-serre: 1.3;
+    --i-base:  1.62;
     --i-ample: 1.8;
 
-    /* Interlettrage. Les grands corps en serif ont besoin d'être
-       resserrés, les petits labels en capitales d'être écartés. */
+    /* Interlettrage. Les grands corps ont besoin d'être resserrés,
+       les petits labels en capitales d'être écartés. */
     --l-geant: -0.045em;
-    --l-titre: -0.025em;
-    --l-label: 0.16em;
+    --l-titre: -0.03em;
+    --l-label: 0.14em;
 
     /* ========================================================
        FORMES ET MOUVEMENT
        ======================================================== */
-    --r-petit:  3px;
-    --r-moyen:  6px;
+    --r-petit:  4px;
+    --r-moyen:  10px;
+    --r-grand:  20px;
     --r-rond:   999px;
 
     --ombre:      0 1px 2px rgba(20, 19, 16, 0.05),
@@ -157,6 +182,10 @@
        d'environ 70 caractères, l'œil perd le début de la ligne
        suivante. */
     --mesure: 62ch;
+
+    /* Gouttière latérale de la page et largeur utile maximale. */
+    --marge: clamp(20px, 5vw, 92px);
+    --maxi:  1680px;
 }
 
 /* ============================================================
@@ -167,9 +196,6 @@
 
    Seules les couleurs changent. Espacements, tailles, graisses,
    rayons et durées sont communs aux deux thèmes.
-
-   L'objet 3D s'inverse lui aussi : en sombre, le verre devient
-   clair et lumineux au lieu d'être fumé.
    ============================================================ */
 :root[data-theme="dark"] {
     color-scheme: dark;
@@ -180,28 +206,44 @@
     --trait:        #2A2825;
     --trait-fort:   #3C3934;
 
-    --encre:        #F2EFE8;   /* 15,8:1 */
-    --encre-2:      #B8B3A8;   /*  9,1:1 */
-    --encre-3:      #8A857A;   /*  5,0:1 */
+    /* En sombre, le bloc s'éclaire au lieu de s'assombrir :
+       il reste « l'inverse du fond ». */
+    --bloc:         #F2EFE8;
+    --bloc-2:       #DEDACE;
+    --sur-bloc:     #141310;
+    --sur-bloc-2:   #5C584E;   /* 6,2:1 sur --bloc */
+
+    --encre:        #F2EFE8;   /* 16,2:1 */
+    --encre-2:      #B8B3A8;   /*  9,3:1 */
+    --encre-3:      #918C80;   /*  5,8:1 ; 4,8:1 sur --surface-2 */
 
     /* Le cinabre est éclairci : à 5,9:1 sur l'ivoire, il tombait
        à 3,1:1 sur l'encre. On remonte en luminosité et le texte
        posé dessus repasse en foncé. */
-    --accent:       #E86A4C;   /* 5,4:1 */
+    --accent:       #E86A4C;   /* 6,1:1 */
     --accent-vif:   #F5825F;
     --accent-voile: rgba(232, 106, 76, 0.12);
-    --sur-accent:   #0E0D0C;   /* 6,8:1 sur --accent */
+    --sur-accent:   #0E0D0C;   /* 7,0:1 sur --accent */
 
-    --attente:      #D2A23C;   /* 5,6:1 */
+    --attente:       #D2A23C;  /* 9,0:1 */
     --attente-voile: rgba(210, 162, 60, 0.12);
-
-    --verre:        #E6E2D8;
-    --graphe:       #E86A4C;
-    --iris-a:       #6E9BD8;
-    --iris-b:       #F5825F;
 
     --ombre:      0 1px 2px rgba(0, 0, 0, 0.4),
                   0 12px 32px -12px rgba(0, 0, 0, 0.6);
     --ombre-haut: 0 2px 4px rgba(0, 0, 0, 0.45),
                   0 24px 56px -16px rgba(0, 0, 0, 0.7);
+}
+
+/* ============================================================
+   PETITS ÉCRANS
+   ============================================================
+   Un seul réglage change : l'axe de largeur des titres géants.
+   À 375 px, une grotesque élargie mange toute la ligne pour
+   quatre lettres ; resserrée, le même corps tient et le titre
+   garde sa présence. */
+@media (max-width: 700px) {
+    :root {
+        --large-geant: 86;
+        --l-geant: -0.035em;
+    }
 }
