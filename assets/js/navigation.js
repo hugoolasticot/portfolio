@@ -2,12 +2,12 @@
    BARRE DE NAVIGATION
    ============================================================
    Tout ce qui vit dans la barre flottante : le menu déroulant
-   sur petit écran, l'horloge, la bascule de thème, et le bouton
-   de retour en haut.
+   sur petit écran, la bascule de thème, et le bouton de retour
+   en haut.
 
    Aucun de ces comportements n'est indispensable à la lecture :
-   sans JavaScript, les liens d'ancre fonctionnent, le thème
-   suit le système, et l'horloge disparaît simplement.
+   sans JavaScript, les liens d'ancre fonctionnent et le thème
+   suit celui du système.
    ============================================================ */
 
 (function () {
@@ -125,41 +125,6 @@
                 meta.setAttribute('content', suivant === 'dark' ? '#0E0D0C' : '#F2EFE8');
             }
         });
-    }
-
-    /* ========================================================
-       HORLOGE LOCALE
-       ========================================================
-       Le détail vivant de la barre : l'heure qu'il est chez
-       Hugo. Elle se met à jour toutes les secondes, mais on
-       n'écrit dans le DOM que si le texte a changé — inutile de
-       déclencher un repaint pour la même valeur.
-
-       Le fuseau est explicite : un visiteur à Montréal voit
-       l'heure de Paris, ce qui est tout l'intérêt. */
-    var horloge = document.querySelector('[data-horloge]');
-
-    if (horloge) {
-        var format = new Intl.DateTimeFormat('fr-FR', {
-            hour: '2-digit',
-            minute: '2-digit',
-            second: '2-digit',
-            hour12: false,
-            timeZone: 'Europe/Paris'
-        });
-
-        var dernier = '';
-
-        function battre() {
-            var texte = format.format(new Date());
-            if (texte !== dernier) {
-                dernier = texte;
-                horloge.textContent = texte;
-            }
-        }
-
-        battre();
-        setInterval(battre, 1000);
     }
 
     /* ========================================================
