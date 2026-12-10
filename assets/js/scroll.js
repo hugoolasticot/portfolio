@@ -1,246 +1,355 @@
 /* ============================================================
-   DÉFILEMENT ET PILOTAGE DE LA SCÈNE
+   CHORÉGRAPHIE DU DÉFILEMENT
    ============================================================
-   Ce fichier est un module ES chargé depuis un CDN. Il n'apporte
-   que du décor : le défilement inertiel et l'objet 3D.
+   Quatre choses, toutes liées à la position dans la page :
 
-   Rien d'essentiel ne dépend de lui. Si le CDN est injoignable,
-   si le module échoue, ou si le navigateur ne gère pas les
-   modules, la page reste intégralement lisible et navigable —
-   tout ce qui compte est dans interface.js, qui est un script
-   classique sans aucune dépendance externe.
+   1. le découpage des titres en mots, puis leur montée ;
+   2. la révélation des blocs de contenu, en cascade ;
+   3. la parallaxe des images ;
+   4. les deux indicateurs de la barre : la progression et la
+      section active.
 
-   Les versions sont figées : une mise à jour silencieuse d'une
-   bibliothèque ne doit jamais pouvoir casser le site en
-   production.
+   Le fichier fonctionne sans GSAP. Si la librairie n'a pas pu
+   être chargée, un IntersectionObserver prend le relais pour les
+   révélations et la parallaxe est abandonnée. Le site perd son
+   raffinement, pas son contenu.
    ============================================================ */
 
-import Lenis from 'https://cdn.jsdelivr.net/npm/lenis@1.1.14/+esm';
-import { gsap } from 'https://cdn.jsdelivr.net/npm/gsap@3.12.5/+esm';
-import { ScrollTrigger } from 'https://cdn.jsdelivr.net/npm/gsap@3.12.5/ScrollTrigger/+esm';
+(function () {
+    'use strict';
 
-import { creerScene } from './scene-3d.js';
+    var racine = document.documentElement;
+    var mouvementReduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var gsapDispo = typeof window.gsap !== 'undefined'
+                 && typeof window.ScrollTrigger !== 'undefined';
 
-gsap.registerPlugin(ScrollTrigger);
-
-const mouvementReduit =
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-/* ------------------------------------------------------------
-   LA SCÈNE
-   ------------------------------------------------------------
-   creerScene renvoie null si WebGL est indisponible. Tout le
-   reste du fichier tient compte de cette possibilité.
-   ------------------------------------------------------------ */
-const conteneurScene = document.querySelector('.scene-3d');
-const scene = conteneurScene ? creerScene(conteneurScene) : null;
-
-// Le changement de thème est annoncé par interface.js. La scène
-// relit alors ses couleurs dans le CSS : aucune couleur n'est
-// écrite en dur dans le JavaScript.
-if (scene) {
-    document.addEventListener('theme-change', () => scene.relireCouleurs());
-}
-
-/* ------------------------------------------------------------
-   DÉFILEMENT INERTIEL
-   ------------------------------------------------------------
-   Lenis remplace le défilement par à-coups de la molette par un
-   mouvement continu et amorti. C'est ce qui donne au site son
-   rythme : sans lui, l'objet 3D avancerait cran par cran.
-
-   Il est désactivé quand le visiteur a demandé moins
-   d'animations — on repasse alors au défilement natif du
-   navigateur, immédiat.
-   ------------------------------------------------------------ */
-let lenis = null;
-
-if (!mouvementReduit) {
-    lenis = new Lenis({
-        // LISSAGE PAR POURSUITE, ET NON PAR DURÉE FIXE.
-        //
-        // Lenis propose deux modes. Le mode `duration` lance, à
-        // chaque cran de molette, une animation d'une durée
-        // imposée : la page continue de glisser après qu'on a
-        // arrêté, et un nouveau cran relance l'animation depuis le
-        // début au lieu de s'y ajouter. À 1,15 s, cela se ressentait
-        // franchement comme de la latence — la page ne partait pas
-        // quand on scrollait, et ne s'arrêtait pas quand on
-        // s'arrêtait.
-        //
-        // Le mode `lerp` poursuit en continu la position visée :
-        // le mouvement démarre dès le premier cran et s'éteint
-        // presque aussitôt qu'on relâche. On garde le défilement
-        // continu dont la scène 3D a besoin, sans la traîne.
-        //
-        // 0,12 par image : plus haut, on retombe sur le défilement
-        // par à-coups du navigateur ; plus bas, la traîne revient.
-        lerp: 0.12,
-
-        // Sur écran tactile, le défilement natif est déjà inertiel
-        // et géré par le système : le doubler donne une sensation
-        // de flottement et coûte de la batterie pour rien.
-        smoothWheel: true,
-        syncTouch: false,
-    });
-
-    // Un seul horloge pour les deux bibliothèques. Faire tourner
-    // Lenis sur sa propre boucle en plus de celle de GSAP
-    // reviendrait à rendre la page deux fois par image.
-    lenis.on('scroll', ScrollTrigger.update);
-
-    gsap.ticker.add((temps) => {
-        lenis.raf(temps * 1000);   // GSAP compte en secondes, Lenis en millisecondes
-    });
-
-    // GSAP lisse par défaut l'écart entre deux images. Ici c'est
-    // Lenis qui s'en charge : le double lissage ferait déraper la
-    // synchronisation.
-    gsap.ticker.lagSmoothing(0);
-}
-
-/* ------------------------------------------------------------
-   LE SCROLL PILOTE L'OBJET
-   ------------------------------------------------------------
-   Une seule progression, de 0 en haut de page à 1 en bas, passée
-   telle quelle à la scène. C'est elle qui décide de la pose de
-   l'objet et de la position de la caméra (voir le tableau POSES
-   dans scene-3d.js).
-
-   scrub: true — l'animation est attachée à la barre de
-   défilement au lieu de se déclencher à un seuil. C'est ce qui
-   fait la différence entre une vraie mise en scène et des blocs
-   qui apparaissent : le visiteur pilote le mouvement, il ne le
-   subit pas.
-   ------------------------------------------------------------ */
-const pageAccueil = document.querySelector('[data-scene="accueil"]');
-
-// Les six sections, dans l'ordre des six poses de l'objet.
-const SECTIONS = ['accueil', 'apropos', 'competences', 'projets', 'parcours', 'contact']
-    .map((id) => document.getElementById(id))
-    .filter(Boolean);
-
-if (scene && pageAccueil && SECTIONS.length > 1) {
-    // Centre vertical de chaque section, mesuré une fois.
-    //
-    // Une première version se contentait de la progression brute du
-    // déclencheur, de 0 en haut de page à 1 en bas. Les poses se
-    // retrouvaient alors réparties à intervalles réguliers, alors
-    // que les sections, elles, n'ont pas du tout la même hauteur :
-    // arriver sur « Parcours » tombait au milieu de la transition
-    // prévue pour « Projets ». En repérant les sections, chaque
-    // pose correspond réellement à la section qu'elle illustre.
-    let centres = [];
-
-    function mesurer() {
-        centres = SECTIONS.map(
-            (section) => section.offsetTop + section.offsetHeight / 2
-        );
+    if (gsapDispo) {
+        window.gsap.registerPlugin(window.ScrollTrigger);
     }
 
-    // On ne mesure qu'au chargement et aux rafraîchissements de
-    // ScrollTrigger (redimensionnement, images chargées). Lire la
-    // géométrie à chaque image forcerait le navigateur à recalculer
-    // la mise en page en plein défilement.
-    mesurer();
-    ScrollTrigger.addEventListener('refresh', mesurer);
+    /* ========================================================
+       1. DÉCOUPAGE DES TITRES EN MOTS
+       ========================================================
+       On n'utilise pas de librairie pour ça : vingt lignes
+       suffisent, et on garde la main sur le balisage produit,
+       ce qui compte pour l'accessibilité.
 
-    function progression() {
-        // Le repère est le milieu de l'écran : une section est
-        // « atteinte » quand son centre passe au centre du viewport.
-        const repere = window.scrollY + window.innerHeight * 0.5;
-        const dernier = centres.length - 1;
+       Chaque mot devient :
+           <span class="mot"><span>Projets</span></span>
 
-        if (repere <= centres[0]) return 0;
-        if (repere >= centres[dernier]) return 1;
+       L'enveloppe porte le masque (overflow: hidden en CSS),
+       l'enfant porte le déplacement. Le texte lu par un lecteur
+       d'écran est inchangé : ce sont les mêmes caractères, dans
+       le même ordre, sans espace perdu — l'espace est réinséré
+       entre les enveloppes.
 
-        for (let i = 0; i < dernier; i++) {
-            if (repere <= centres[i + 1]) {
-                const portee = centres[i + 1] - centres[i];
-                const t = portee > 0 ? (repere - centres[i]) / portee : 0;
-                return (i + t) / dernier;
+       On ne descend pas jusqu'à la lettre : sur un titre de
+       cinq mots, cela produirait quarante éléments animés pour
+       un gain visuel nul, et hacherait la lecture vocale sur
+       certains lecteurs d'écran. */
+    function decouperEnMots(element) {
+        if (!element || element.dataset.decoupe === 'oui') { return []; }
+
+        var mots = element.textContent.trim().split(/\s+/);
+        var fragment = document.createDocumentFragment();
+        var enveloppes = [];
+
+        mots.forEach(function (mot, index) {
+            var enveloppe = document.createElement('span');
+            enveloppe.className = 'mot';
+
+            var interieur = document.createElement('span');
+            /* textContent et non innerHTML : le texte vient du
+               document, mais la règle vaut partout. */
+            interieur.textContent = mot;
+
+            enveloppe.appendChild(interieur);
+            fragment.appendChild(enveloppe);
+
+            if (index < mots.length - 1) {
+                fragment.appendChild(document.createTextNode(' '));
             }
+
+            enveloppes.push(interieur);
+        });
+
+        element.textContent = '';
+        element.appendChild(fragment);
+        element.dataset.decoupe = 'oui';
+
+        return enveloppes;
+    }
+
+    /* ========================================================
+       2. RÉVÉLATIONS
+       ======================================================== */
+
+    /* Repli sans GSAP : un IntersectionObserver qui retire les
+       styles de départ. La transition est portée par le CSS. */
+    function revelerSansGsap() {
+        var blocs = document.querySelectorAll('.reveler, [data-titre-anime]');
+
+        if (!('IntersectionObserver' in window)) {
+            blocs.forEach(function (bloc) { montrer(bloc); });
+            return;
         }
 
-        return 1;
+        var observateur = new IntersectionObserver(function (entrees) {
+            entrees.forEach(function (entree) {
+                if (!entree.isIntersecting) { return; }
+                montrer(entree.target);
+                observateur.unobserve(entree.target);
+            });
+        }, { rootMargin: '0px 0px -12% 0px' });
+
+        blocs.forEach(function (bloc) { observateur.observe(bloc); });
+
+        function montrer(bloc) {
+            bloc.style.transition = 'opacity 0.9s cubic-bezier(0.16,1,0.3,1),'
+                                  + ' transform 0.9s cubic-bezier(0.16,1,0.3,1)';
+            bloc.style.opacity = '1';
+            bloc.style.transform = 'none';
+
+            bloc.querySelectorAll('.mot > span').forEach(function (mot) {
+                mot.style.transition = 'transform 0.9s cubic-bezier(0.16,1,0.3,1)';
+                mot.style.transform = 'none';
+            });
+        }
     }
 
-    ScrollTrigger.create({
-        trigger: document.body,
-        start: 'top top',
-        end: 'bottom bottom',
+    /* Avec GSAP : chaque bloc a son propre déclencheur, ce qui
+       évite de maintenir une liste de positions en JavaScript.
+       ScrollTrigger recalcule tout seul au redimensionnement. */
+    function revelerAvecGsap() {
+        var gsap = window.gsap;
 
-        // scrub : l'animation est attachée à la barre de défilement
-        // au lieu de se déclencher à un seuil. C'est ce qui fait la
-        // différence entre une mise en scène et des blocs qui
-        // apparaissent — le visiteur pilote le mouvement.
-        scrub: true,
-        onUpdate: () => scene.setProgression(progression()),
-    });
+        /* --- Les titres, mot par mot ------------------------- */
+        document.querySelectorAll('[data-titre-anime]').forEach(function (titre) {
+            var mots = decouperEnMots(titre);
+            if (!mots.length) { return; }
 
-    // Position de départ : on peut arriver sur la page avec une
-    // ancre, ou après un rechargement en milieu de page.
-    scene.setProgression(progression());
-}
+            gsap.set(titre, { opacity: 1 });
 
-/* ------------------------------------------------------------
-   LES FICHES PROJET
-   ------------------------------------------------------------
-   Elles ne chargent pas ce fichier du tout : l'objet 3D appartient
-   à la page d'accueil et n'aurait rien à raconter sur une fiche.
+            /* Le CSS pose le décalage de départ en pourcentage
+               (translateY(105%)) pour que les mots soient déjà
+               cachés au premier affichage, avant que ce script ne
+               tourne.
 
-   Or importer scene-3d.js télécharge Three.js, soit 166 Ko, même
-   quand aucune scène n'est créée. Servir ce poids sur sept pages
-   qui n'en font rien serait absurde. Les fiches se contentent donc
-   de interface.js, et de la molette du navigateur.
-   ------------------------------------------------------------ */
+               GSAP lit ce décalage dans la matrice calculée, donc
+               en PIXELS, et le range dans sa propriété `y`. Si on
+               se contente d'animer `yPercent` vers 0, la
+               composante `y` en pixels reste en place et s'ajoute :
+               les mots ne remontent jamais.
 
-/* ------------------------------------------------------------
-   ANCRES INTERNES
-   ------------------------------------------------------------
-   Lenis intercepte le défilement : les liens d'ancre du
-   navigateur ne fonctionneraient plus sans cette passerelle.
-   ------------------------------------------------------------ */
-if (lenis) {
-    document.querySelectorAll('a[href^="#"]').forEach((lien) => {
-        lien.addEventListener('click', (evenement) => {
-            const cible = lien.getAttribute('href');
-            if (!cible || cible === '#') return;
-
-            const element = document.querySelector(cible);
-            if (!element) return;
-
-            evenement.preventDefault();
-
-            // offset négatif : la section ne doit pas se coller
-            // sous l'en-tête fixe.
-            lenis.scrollTo(element, { offset: -80 });
-
-            // On déplace aussi le focus du clavier, sinon la
-            // navigation au clavier resterait en haut de page
-            // alors que l'écran a bougé.
-            element.setAttribute('tabindex', '-1');
-            element.focus({ preventScroll: true });
+               D'où le `y: 0` explicite aux deux bouts, qui vide la
+               composante en pixels et laisse `yPercent` seul
+               maître du déplacement. */
+            gsap.fromTo(mots, {
+                yPercent: 105,
+                y: 0
+            }, {
+                yPercent: 0,
+                y: 0,
+                duration: 1.1,
+                ease: 'expo.out',
+                /* Le décalage entre deux mots. 0,06 s : assez pour
+                   que l'œil suive la vague, assez peu pour qu'un
+                   titre de six mots reste une seule arrivée et non
+                   six arrivées successives. */
+                stagger: 0.06,
+                scrollTrigger: {
+                    trigger: titre,
+                    start: 'top 88%',
+                    once: true
+                }
+            });
         });
-    });
-}
 
-/* ------------------------------------------------------------
-   RETOUR EN HAUT
-   ------------------------------------------------------------
-   interface.js gère déjà ce bouton avec window.scrollTo. Quand
-   Lenis est actif, il faut passer par lui pour que l'objet 3D
-   suive le mouvement au lieu de sauter.
-   ------------------------------------------------------------ */
-const boutonHaut = document.querySelector('.vers-haut');
+        /* --- Les blocs de contenu ---------------------------- */
+        document.querySelectorAll('.reveler').forEach(function (bloc) {
+            gsap.to(bloc, {
+                opacity: 1,
+                y: 0,
+                x: 0,
+                scale: 1,
+                duration: 0.95,
+                ease: 'expo.out',
+                /* Le délai lu sur l'attribut : il permet de
+                   décaler les éléments d'un même groupe depuis le
+                   HTML, sans écrire une règle JavaScript par
+                   section. */
+                delay: parseFloat(bloc.dataset.retard || 0),
+                scrollTrigger: {
+                    trigger: bloc,
+                    start: 'top 90%',
+                    once: true
+                },
+                onComplete: function () {
+                    /* On libère la couche GPU une fois l'animation
+                       terminée : la garder sur quarante éléments
+                       coûte plus cher que l'animation. */
+                    bloc.classList.add('reveler--fini');
+                }
+            });
+        });
 
-if (lenis && boutonHaut) {
-    boutonHaut.addEventListener(
-        'click',
-        (evenement) => {
-            evenement.stopImmediatePropagation();
-            lenis.scrollTo(0);
-        },
-        true   // en phase de capture, pour passer avant interface.js
-    );
-}
+        /* --- Parallaxe --------------------------------------- */
+        document.querySelectorAll('.parallaxe').forEach(function (image) {
+            gsap.fromTo(image,
+                { yPercent: -4 },
+                {
+                    yPercent: 4,
+                    ease: 'none',
+                    scrollTrigger: {
+                        trigger: image.closest('figure, .carte-media, .apropos-portrait') || image,
+                        start: 'top bottom',
+                        end: 'bottom top',
+                        /* scrub : l'animation suit la molette au
+                           lieu de se jouer d'un bloc. La valeur
+                           est un temps de rattrapage, qui évite
+                           que l'image colle au pixel près. */
+                        scrub: 0.6
+                    }
+                });
+        });
+    }
+
+    /* ========================================================
+       3. PROGRESSION ET SECTION ACTIVE
+       ======================================================== */
+
+    /* La barre de progression. On écrit une variable CSS plutôt
+       qu'une largeur : le CSS applique un scaleX, qui se compose
+       sur le GPU sans recalculer la mise en page.
+
+       Lire scrollHeight à chaque image forcerait au contraire le
+       navigateur à recalculer la page entière. On le lit donc une
+       seule fois, et on le relit au redimensionnement. */
+    function suivreLaProgression() {
+        var barre = document.querySelector('.progression');
+        if (!barre) { return; }
+
+        var course = 0;
+        var enAttente = false;
+
+        function mesurer() {
+            course = document.documentElement.scrollHeight - window.innerHeight;
+        }
+
+        function peindre() {
+            enAttente = false;
+            var avancement = course > 0 ? Math.min(1, window.scrollY / course) : 0;
+            barre.style.setProperty('--avancement', avancement.toFixed(4));
+        }
+
+        function auDefilement() {
+            if (enAttente) { return; }
+            enAttente = true;
+            requestAnimationFrame(peindre);
+        }
+
+        mesurer();
+        peindre();
+
+        window.addEventListener('scroll', auDefilement, { passive: true });
+        window.addEventListener('resize', function () {
+            mesurer();
+            auDefilement();
+        }, { passive: true });
+    }
+
+    /* La section active dans la barre. Un IntersectionObserver
+       plutôt qu'un calcul de position au défilement : le
+       navigateur fait le travail, et aucune lecture de mise en
+       page n'a lieu pendant le scroll.
+
+       La bande de détection est volontairement étroite et placée
+       au tiers supérieur de l'écran : c'est là que se trouve ce
+       qu'on est en train de lire. */
+    function suivreLaSectionActive() {
+        var liens = document.querySelectorAll('.barre-liens a[href^="#"]');
+        if (!liens.length || !('IntersectionObserver' in window)) { return; }
+
+        var parAncre = {};
+        var sections = [];
+
+        liens.forEach(function (lien) {
+            var ancre = lien.getAttribute('href');
+            var section = document.querySelector(ancre);
+            if (!section) { return; }
+            parAncre[ancre] = lien;
+            sections.push(section);
+        });
+
+        var visibles = new Set();
+
+        var observateur = new IntersectionObserver(function (entrees) {
+            entrees.forEach(function (entree) {
+                if (entree.isIntersecting) {
+                    visibles.add(entree.target.id);
+                } else {
+                    visibles.delete(entree.target.id);
+                }
+            });
+
+            /* Si plusieurs sections traversent la bande, on garde
+               la première dans l'ordre du document : c'est celle
+               qu'on vient d'atteindre. */
+            var actif = null;
+            sections.forEach(function (section) {
+                if (actif === null && visibles.has(section.id)) {
+                    actif = section.id;
+                }
+            });
+
+            liens.forEach(function (lien) {
+                var estActif = actif !== null && lien.getAttribute('href') === '#' + actif;
+                if (estActif) {
+                    lien.setAttribute('aria-current', 'true');
+                } else {
+                    lien.removeAttribute('aria-current');
+                }
+            });
+        }, {
+            /* Une bande horizontale entre 20 % et 55 % de la
+               hauteur de l'écran. */
+            rootMargin: '-20% 0px -45% 0px',
+            threshold: 0
+        });
+
+        sections.forEach(function (section) { observateur.observe(section); });
+    }
+
+    /* ========================================================
+       MISE EN ROUTE
+       ======================================================== */
+
+    /* Mouvement réduit : on ne joue rien. Les blocs sont rendus
+       visibles immédiatement, dans leur état final. Le CSS en
+       fait déjà autant de son côté ; cette ligne couvre le cas
+       où GSAP aurait eu le temps de poser ses propres styles. */
+    if (mouvementReduit) {
+        racine.classList.add('sans-mouvement');
+        document.querySelectorAll('.reveler').forEach(function (bloc) {
+            bloc.style.opacity = '1';
+            bloc.style.transform = 'none';
+        });
+    } else if (gsapDispo) {
+        revelerAvecGsap();
+    } else {
+        revelerSansGsap();
+    }
+
+    suivreLaProgression();
+    suivreLaSectionActive();
+
+    /* Les polices arrivent après le premier rendu et changent la
+       hauteur des titres : sans ce recalcul, tous les
+       déclencheurs de ScrollTrigger seraient décalés de quelques
+       dizaines de pixels sur le reste de la page. */
+    if (gsapDispo && document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(function () {
+            window.ScrollTrigger.refresh();
+        });
+    }
+}());

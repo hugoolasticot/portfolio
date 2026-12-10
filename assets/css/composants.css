@@ -1,725 +1,1007 @@
 /* ============================================================
    COMPOSANTS
    ============================================================
-   Les briques réutilisables : boutons, cartes projet, filtres,
-   groupes de compétences, frise, liens de contact, et la mise en
-   forme des fiches projet.
+   Les objets réutilisables : boutons, étiquettes, bandeau
+   défilant, cartes projet, accordéon, frise, modale.
+
+   Chacun est autonome : il ne suppose rien de son conteneur et
+   ne fixe jamais ses propres marges extérieures. C'est la mise
+   en page qui place, le composant qui se dessine.
    ============================================================ */
 
-/* ------------------------------------------------------------
+/* ============================================================
    BOUTONS
-   ------------------------------------------------------------ */
+   ============================================================ */
 .bouton {
     display: inline-flex;
     align-items: center;
-    gap: var(--e2);
+    gap: var(--e3);
     padding: var(--e3) var(--e5);
     border-radius: var(--r-rond);
     font-size: var(--t-petit);
-    font-weight: var(--g-semi);
-    letter-spacing: 0.02em;
-    border: 1px solid transparent;
-    transition: background var(--d-vif) var(--courbe),
-                border-color var(--d-vif) var(--courbe),
+    font-weight: var(--g-moyen);
+    white-space: nowrap;
+    transition: background-color var(--d-vif) var(--courbe),
                 color var(--d-vif) var(--courbe),
                 transform var(--d-vif) var(--courbe);
 }
 
-.bouton:hover {
-    transform: translateY(-1px);
+.bouton:active {
+    transform: translateY(1px);
 }
 
-.bouton-plein {
-    background: var(--encre);
-    color: var(--fond);
-}
-
-.bouton-plein:hover {
+/* Plein : l'action principale. */
+.bouton--plein {
     background: var(--accent);
     color: var(--sur-accent);
 }
 
-.bouton-creux {
-    border-color: var(--trait-fort);
+.bouton--plein:hover {
+    background: var(--accent-vif);
+}
+
+/* Clair : posé sur un aplat sombre (barre, panneau de contact). */
+.bouton--clair {
+    background: var(--sur-bloc);
+    color: var(--bloc);
+}
+
+.bouton--clair:hover {
+    background: var(--accent);
+    color: var(--sur-accent);
+}
+
+/* Contour : action secondaire sur fond de page. */
+.bouton--contour {
+    border: 1px solid var(--trait-fort);
     color: var(--encre);
 }
 
-.bouton-creux:hover {
+.bouton--contour:hover {
     border-color: var(--encre);
     background: var(--surface);
 }
 
-/* La flèche des boutons et des liens avance au survol. */
-.bouton svg,
-.lien-fleche svg {
-    width: 14px;
-    height: 14px;
-    transition: transform var(--d-base) var(--courbe);
+/* Contour posé sur un aplat sombre. */
+.panneau-contact .bouton--contour {
+    border-color: rgba(255, 255, 255, 0.28);
+    color: var(--sur-bloc);
 }
 
-.bouton:hover svg,
-.lien-fleche:hover svg {
+.panneau-contact .bouton--contour:hover {
+    border-color: var(--sur-bloc);
+    background: rgba(255, 255, 255, 0.08);
+}
+
+:root[data-theme="dark"] .panneau-contact .bouton--contour {
+    border-color: rgba(0, 0, 0, 0.28);
+}
+
+:root[data-theme="dark"] .panneau-contact .bouton--contour:hover {
+    border-color: var(--sur-bloc);
+    background: rgba(0, 0, 0, 0.08);
+}
+
+/* La flèche qui accompagne les boutons d'action. Elle part en
+   diagonale au survol : un mouvement de 3 px suffit à rendre le
+   bouton vivant, 10 px le rendraient agité. */
+.bouton svg {
+    transition: transform var(--d-vif) var(--courbe);
+}
+
+.bouton:hover svg {
     transform: translate(2px, -2px);
 }
 
-/* ------------------------------------------------------------
-   COMPÉTENCES
-   ------------------------------------------------------------
-   Groupées par catégorie, sans barre de pourcentage : une barre
-   à 80 % ne veut rien dire et personne ne sait sur quoi elle est
-   mesurée.
-
-   La grille se règle sur l'espace disponible plutôt que sur la
-   largeur de l'écran : auto-fit + minmax crée autant de colonnes
-   qu'il en tient, sans aucune media query.
-   ------------------------------------------------------------ */
-.grille-competences {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
-    background: var(--fond);
-    border: 1px solid var(--trait);
-    border-radius: var(--r-moyen);
-    overflow: hidden;
+/* Bouton icône seule, utilisé dans la barre. */
+.bouton-icone {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    color: inherit;
+    transition: background-color var(--d-vif) var(--courbe);
 }
 
-/* Les filets de séparation sont tracés en box-shadow, et non par
-   une gouttière laissant voir le fond de la grille.
-   Avec `auto-fit`, le nombre de colonnes dépend de la largeur
-   disponible : la dernière ligne est presque toujours incomplète,
-   et les cellules vides laissaient alors apparaître des blocs gris
-   à la place du fond.
-
-   Une ombre portée ne prend aucune place dans la mise en page et
-   n'existe que sur les cellules réellement présentes. Celles de la
-   dernière colonne et de la dernière ligne débordent sur la
-   bordure du conteneur, qui les masque grâce à overflow: hidden. */
-.groupe-competences {
-    background: var(--fond);
-    padding: var(--e6) var(--e5);
-    box-shadow: 1px 0 0 var(--trait), 0 1px 0 var(--trait);
-
-    /* background-color, et non le raccourci background : le
-       raccourci englobe des sous-propriétés non animables, et son
-       animation se comporte mal quand la valeur vient d'une
-       variable qui change avec le thème. */
-    transition: background-color var(--d-base) var(--courbe);
+.barre .bouton-icone:hover {
+    background: rgba(255, 255, 255, 0.1);
 }
 
-.groupe-competences:hover {
-    background: var(--surface);
+:root[data-theme="dark"] .barre .bouton-icone:hover {
+    background: rgba(0, 0, 0, 0.1);
 }
 
-.groupe-competences h3 {
-    font-family: var(--texte);
-    font-size: var(--t-micro);
-    font-weight: var(--g-semi);
-    letter-spacing: var(--l-label);
-    text-transform: uppercase;
-    color: var(--accent);
-    margin-bottom: var(--e5);
-}
+/* La bascule de thème montre la lune en clair, le soleil en
+   sombre : l'icône annonce ce vers quoi on va, pas l'état
+   présent. */
+.icone-soleil { display: none; }
+:root[data-theme="dark"] .icone-lune   { display: none; }
+:root[data-theme="dark"] .icone-soleil { display: block; }
 
-.groupe-competences ul {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e3);
-}
-
-.groupe-competences li {
-    position: relative;
-    padding-left: var(--e4);
-    font-size: var(--t-base);
-    color: var(--encre-2);
-}
-
-/* Le point devant chaque entrée, posé en ::before pour pouvoir le
-   colorer et l'aligner.
-
-   Le marqueur est positionné en absolu, et non posé dans un
-   conteneur flex. En flex, chaque enfant du <li> devient une
-   colonne : un <li> contenant du <strong> suivi de texte se
-   retrouvait coupé en deux blocs côte à côte au lieu de former
-   une phrase. */
-.groupe-competences li::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0.62em;
-    width: 4px;
-    height: 4px;
+/* ============================================================
+   ÉTIQUETTES
+   ============================================================ */
+.etiquette {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px var(--e3);
+    border: 1px solid var(--trait-fort);
     border-radius: var(--r-rond);
-    background: var(--trait-fort);
+    font-size: var(--t-micro);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--encre-2);
+    white-space: nowrap;
 }
 
-.groupe-competences li .precision {
-    color: var(--encre-3);
-    font-size: var(--t-petit);
+/* Le signal « à compléter » : réservé aux contenus que Hugo doit
+   encore produire. Volontairement distinct de l'accent, pour
+   qu'on ne confonde jamais un manque avec une mise en avant. */
+.attente {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--e2);
+    padding: 4px var(--e3);
+    border: 1px dashed var(--attente);
+    border-radius: var(--r-rond);
+    background: var(--attente-voile);
+    color: var(--attente);
+    font-size: var(--t-micro);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
 }
 
-/* ------------------------------------------------------------
+/* ============================================================
+   BANDEAU DÉFILANT
+   ============================================================
+   La respiration entre deux sections. Deux copies identiques du
+   même ruban défilent côte à côte ; quand la première a parcouru
+   exactement sa propre largeur, la seconde est à sa place et
+   l'animation se rejoue à l'identique. L'œil ne voit pas la
+   couture.
+
+   L'animation porte sur `transform`, pas sur `left` : elle se
+   compose sur le GPU et ne recalcule jamais la mise en page.
+
+   aria-hidden sur le second ruban : il est décoratif, le lecteur
+   d'écran ne doit pas lire deux fois la même liste de mots. */
+.bandeau {
+    position: relative;
+    display: flex;
+    overflow: hidden;
+    padding-block: var(--e6);
+    border-block: 1px solid var(--trait);
+    user-select: none;
+}
+
+.bandeau-ruban {
+    display: flex;
+    flex-shrink: 0;
+    gap: var(--e7);
+    padding-inline-end: var(--e7);
+    animation: ruban 44s linear infinite;
+    will-change: transform;
+}
+
+/* Sens inverse pour le second bandeau de la page : deux rubans
+   qui filent dans la même direction donneraient l'impression
+   d'une page qui glisse. */
+.bandeau--inverse .bandeau-ruban {
+    animation-direction: reverse;
+}
+
+.bandeau:hover .bandeau-ruban {
+    animation-play-state: paused;
+}
+
+@keyframes ruban {
+    from { transform: translate3d(0, 0, 0); }
+    to   { transform: translate3d(-100%, 0, 0); }
+}
+
+.bandeau-mot {
+    display: flex;
+    align-items: center;
+    gap: var(--e7);
+    font-family: var(--titre);
+    font-size: var(--t-bandeau);
+    font-weight: var(--g-gras);
+    font-variation-settings: 'wdth' var(--large-geant);
+    letter-spacing: var(--l-titre);
+    line-height: 1;
+    text-transform: uppercase;
+    color: var(--encre);
+    white-space: nowrap;
+}
+
+/* Un mot sur deux est creux : le bandeau respire au lieu de
+   former un pavé noir. */
+.bandeau-mot:nth-child(even) {
+    color: transparent;
+    -webkit-text-stroke: 1px var(--trait-fort);
+}
+
+/* Le séparateur entre deux mots. */
+.bandeau-mot::after {
+    content: '';
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bandeau-ruban {
+        animation: none;
+    }
+}
+
+/* ============================================================
    FILTRES DE PROJETS
-   ------------------------------------------------------------
-   Des boutons radio pilotent l'affichage en CSS pur : le filtre
-   fonctionne donc même si le JavaScript ne se charge pas. Le JS
-   n'ajoute qu'un fondu avant le masquage.
-   ------------------------------------------------------------ */
-.radios-filtre {
-    position: absolute;
-    opacity: 0;
-    pointer-events: none;
-}
-
-.etiquettes-filtre {
+   ============================================================ */
+.filtres {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: var(--e2);
-    margin-bottom: var(--e6);
+    margin-block-end: var(--e7);
 }
 
-.etiquette-filtre {
+.filtre {
     padding: var(--e2) var(--e4);
     border: 1px solid var(--trait);
     border-radius: var(--r-rond);
     font-size: var(--t-petit);
-    color: var(--encre-3);
-    cursor: pointer;
+    color: var(--encre-2);
     transition: border-color var(--d-vif) var(--courbe),
-                color var(--d-vif) var(--courbe),
-                background var(--d-vif) var(--courbe);
+                background-color var(--d-vif) var(--courbe),
+                color var(--d-vif) var(--courbe);
 }
 
-.etiquette-filtre:hover {
-    color: var(--encre);
+.filtre:hover {
     border-color: var(--trait-fort);
+    background: var(--surface);
 }
 
-/* L'étiquette du filtre actif. Le sélecteur remonte du bouton
-   radio coché vers son étiquette via ~ : ils sont frères dans le
-   document, le radio étant placé juste avant. */
-#f-tous:checked    ~ .etiquettes-filtre [for="f-tous"],
-#f-web:checked     ~ .etiquettes-filtre [for="f-web"],
-#f-php:checked     ~ .etiquettes-filtre [for="f-php"],
-#f-python:checked  ~ .etiquettes-filtre [for="f-python"],
-#f-java:checked    ~ .etiquettes-filtre [for="f-java"],
-#f-sql:checked     ~ .etiquettes-filtre [for="f-sql"],
-#f-reseau:checked  ~ .etiquettes-filtre [for="f-reseau"] {
+.filtre[aria-pressed="true"] {
     background: var(--encre);
     border-color: var(--encre);
     color: var(--fond);
 }
 
-/* Le masquage lui-même : chaque filtre coché cache les cartes
-   qui ne portent pas la classe correspondante. */
-#f-web:checked    ~ .grille-projets .carte-projet:not(.web),
-#f-php:checked    ~ .grille-projets .carte-projet:not(.php),
-#f-python:checked ~ .grille-projets .carte-projet:not(.python),
-#f-java:checked   ~ .grille-projets .carte-projet:not(.java),
-#f-sql:checked    ~ .grille-projets .carte-projet:not(.sql),
-#f-reseau:checked ~ .grille-projets .carte-projet:not(.reseau) {
-    display: none;
-}
-
-/* Quand le JavaScript est actif, il prend la main sur le
-   masquage pour pouvoir jouer un fondu avant de retirer la
-   carte. On neutralise alors la règle CSS ci-dessus. */
-html.js .grille-projets .carte-projet {
-    display: flex;
-}
-
-html.js .grille-projets .carte-projet.est-masquee {
-    display: none;
-}
-
-.carte-projet.est-sortante {
-    opacity: 0;
-    transform: scale(0.98);
-    transition: opacity var(--d-vif) var(--courbe),
-                transform var(--d-vif) var(--courbe);
-}
-
-/* ------------------------------------------------------------
+/* ============================================================
    CARTES PROJET
-   ------------------------------------------------------------ */
+   ============================================================
+   Le cœur du site. Deux colonnes, la première carte occupant
+   les deux : c'est le projet mis en avant.
+   ============================================================ */
 .grille-projets {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr));
-    gap: var(--e5);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--e8) var(--e6);
+}
+
+.carte-projet--large {
+    grid-column: 1 / -1;
+}
+
+@media (max-width: 860px) {
+    .grille-projets {
+        grid-template-columns: 1fr;
+        gap: var(--e7);
+    }
 }
 
 .carte-projet {
-    display: flex;
-    flex-direction: column;
-    background: var(--fond);
-    border: 1px solid var(--trait);
-    border-radius: var(--r-moyen);
-    overflow: hidden;
-    transition: border-color var(--d-base) var(--courbe),
-                transform var(--d-base) var(--courbe),
-                box-shadow var(--d-base) var(--courbe);
-}
-
-.carte-projet:hover {
-    border-color: var(--trait-fort);
-    transform: translateY(-3px);
-    box-shadow: var(--ombre-haut);
-}
-
-/* La carte du projet phare occupe deux colonnes quand la place
-   le permet, et passe son visuel à côté du texte plutôt que
-   au-dessus. C'est la hiérarchie du site : un projet compte
-   plus que les autres. */
-@media (min-width: 1100px) {
-    .carte-projet.est-phare {
-        grid-column: span 2;
-        flex-direction: row;
-    }
-
-    .carte-projet.est-phare .visuel-projet {
-        width: 52%;
-        flex-shrink: 0;
-        aspect-ratio: auto;
-    }
-
-    .carte-projet.est-phare .corps-projet {
-        justify-content: center;
-        padding: var(--e7);
-    }
-}
-
-.visuel-projet {
-    position: relative;
-    aspect-ratio: 16 / 10;
-    overflow: hidden;
-    background: var(--surface);
-    border-bottom: 1px solid var(--trait);
-}
-
-.visuel-projet img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-
-    /* Le zoom au survol est en transform : la carte graphique
-       s'en charge seule, sans recalcul de mise en page. */
-    transition: transform 0.7s var(--courbe),
-                filter var(--d-base) var(--courbe);
-
-    /* Léger désaturé au repos : les captures reprennent leurs
-       couleurs au survol, ce qui calme la grille quand on la
-       regarde dans son ensemble. */
-    filter: saturate(0.82);
-}
-
-.carte-projet:hover .visuel-projet img {
-    transform: scale(1.04);
-    filter: saturate(1);
-}
-
-/* Remplace la capture tant qu'elle n'existe pas. Un aplat avec
-   le nom de la technologie vaut mieux qu'un rectangle vide : on
-   comprend tout de suite que le contenu viendra. */
-.visuel-absent {
-    position: absolute;
-    inset: 0;
     display: grid;
-    place-items: center;
-    background: var(--surface);
-    padding: var(--e5);
+    gap: var(--e5);
+    /* Une carte masquée par un filtre sort du flux sans animer
+       sa hauteur : on évite le saut de mise en page. */
+    transition: opacity var(--d-base) var(--courbe);
 }
 
-/* Le nom du projet composé dans la même serif que les titres. Une
-   première version posait des rayures diagonales en fond : c'est un
-   tic de maquette, et ça salissait la grille sans rien dire. Un
-   aplat et un mot suffisent à signaler que la capture viendra. */
-.visuel-absent span {
-    font-family: var(--titre);
-    font-size: clamp(26px, 4vw, 40px);
-    line-height: var(--i-serre);
-    color: var(--encre-3);
-    text-align: center;
-}
-
-.corps-projet {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e3);
-    padding: var(--e5);
-    flex-grow: 1;
-}
-
-.entete-projet {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--e4);
-}
-
-.numero-projet {
-    font-size: var(--t-micro);
-    font-weight: var(--g-semi);
-    letter-spacing: var(--l-label);
-    color: var(--encre-3);
-    font-variant-numeric: tabular-nums;
-}
-
-.carte-projet h3 {
-    font-size: var(--t-h3);
-    letter-spacing: var(--l-titre);
-}
-
-.carte-projet.est-phare h3 {
-    font-size: clamp(28px, 2.6vw, 44px);
-}
-
-.carte-projet p {
-    color: var(--encre-2);
-    font-size: var(--t-petit);
-    line-height: var(--i-base);
-    max-width: 52ch;
-}
-
-.etiquettes {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--e2);
-    margin-top: auto;
-    padding-top: var(--e3);
-}
-
-.etiquette {
-    font-size: var(--t-micro);
-    font-weight: var(--g-moyen);
-    letter-spacing: 0.04em;
-    color: var(--encre-3);
-    border: 1px solid var(--trait);
-    border-radius: var(--r-rond);
-    padding: 3px var(--e3);
-}
-
-.lien-fleche {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--e2);
-    font-size: var(--t-petit);
-    font-weight: var(--g-semi);
-    color: var(--accent);
-    margin-top: var(--e2);
+.carte-projet[hidden] {
+    display: none;
 }
 
 /* ------------------------------------------------------------
-   FRISE DU PARCOURS
+   LE MÉDIA : IMAGE QUI DEVIENT VIDÉO
    ------------------------------------------------------------
-   Une liste de définition : chaque entrée est une date associée
-   à un contenu. C'est la structure sémantique juste, et elle se
-   lit correctement sans la moindre feuille de style.
-   ------------------------------------------------------------ */
-.frise {
-    border-top: 1px solid var(--trait);
+   L'image et la vidéo occupent exactement la même boîte, en
+   superposition. La boîte a un `aspect-ratio` fixe, donc sa
+   hauteur ne dépend pas de ce qu'elle contient : la bascule ne
+   peut pas provoquer de saut de mise en page.
+
+   La vidéo est posée au-dessus, opacité 0. Au survol (ou au
+   focus clavier), projets.js lui donne sa source, la lance, et
+   la classe --joue la fait apparaître en fondu. */
+.carte-media {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    border-radius: var(--r-grand);
+    overflow: hidden;
+    background: var(--surface);
+    isolation: isolate;
 }
 
-.entree-frise {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
+.carte-projet--large .carte-media {
+    aspect-ratio: 16 / 8;
+}
+
+.carte-media img,
+.carte-media video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Le léger zoom de l'image au survol. Comme la boîte a
+   `overflow: hidden`, l'image grandit à l'intérieur sans
+   déborder ni pousser quoi que ce soit. */
+.carte-media img {
+    transition: transform 1.1s var(--courbe),
+                opacity var(--d-base) var(--courbe);
+}
+
+.carte-projet:hover .carte-media img,
+.carte-projet:focus-within .carte-media img {
+    transform: scale(1.03);
+}
+
+.carte-media video {
+    opacity: 0;
+    transition: opacity var(--d-base) var(--courbe);
+}
+
+.carte-media--joue video {
+    opacity: 1;
+}
+
+/* Le voile sombre qui monte au survol, pour que le libellé
+   « voir le projet » reste lisible quelle que soit l'image. */
+.carte-media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top,
+                rgba(20, 19, 16, 0.55), rgba(20, 19, 16, 0) 55%);
+    opacity: 0;
+    transition: opacity var(--d-base) var(--courbe);
+    pointer-events: none;
+}
+
+.carte-projet:hover .carte-media::after,
+.carte-projet:focus-within .carte-media::after {
+    opacity: 1;
+}
+
+/* Le libellé posé en bas du média. */
+.carte-survol {
+    position: absolute;
+    inset-block-end: var(--e5);
+    inset-inline-start: var(--e5);
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
     gap: var(--e2);
-    padding-block: var(--e6);
-    border-bottom: 1px solid var(--trait);
-    transition: background var(--d-base) var(--courbe);
+    padding: var(--e2) var(--e4);
+    border-radius: var(--r-rond);
+    background: var(--fond);
+    color: var(--encre);
+    font-size: var(--t-micro);
+    letter-spacing: var(--l-label);
+    text-transform: uppercase;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity var(--d-base) var(--courbe),
+                transform var(--d-base) var(--courbe);
+    pointer-events: none;
 }
 
-@media (min-width: 700px) {
-    .entree-frise {
-        grid-template-columns: 150px minmax(0, 1fr);
-        gap: var(--e6);
-        align-items: start;
+.carte-projet:hover .carte-survol,
+.carte-projet:focus-within .carte-survol {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Le repère « vidéo à venir », en haut à droite du média.
+   Il n'apparaît qu'au survol, c'est-à-dire au moment précis où
+   la vidéo devrait partir : c'est là qu'il répond à une
+   question, et nulle part ailleurs. Sept badges affichés en
+   permanence transformeraient la plus belle section du site en
+   liste de choses à faire. La liste complète, elle, est dans
+   SUIVI.md. */
+.carte-attente {
+    position: absolute;
+    inset-block-start: var(--e4);
+    inset-inline-end: var(--e4);
+    z-index: 2;
+    background: var(--fond);
+    opacity: 0;
+    transform: translateY(-6px);
+    transition: opacity var(--d-base) var(--courbe),
+                transform var(--d-base) var(--courbe);
+    pointer-events: none;
+}
+
+.carte-projet:hover .carte-attente,
+.carte-projet:focus-within .carte-attente {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Sur un média vide, en revanche, le repère est permanent :
+   il n'y a rien d'autre à regarder, et il explique l'absence. */
+.carte-media--vide .carte-attente {
+    opacity: 1;
+    transform: none;
+    position: static;
+}
+
+/* Quand il n'y a pas encore de capture : un aplat tramé plutôt
+   qu'une image vide ou une fausse capture. */
+.carte-media--vide {
+    display: grid;
+    place-items: center;
+    background:
+        repeating-linear-gradient(
+            -45deg,
+            var(--surface) 0 10px,
+            var(--surface-2) 10px 20px);
+}
+
+.carte-media--vide .carte-vide-texte {
+    display: grid;
+    gap: var(--e3);
+    justify-items: center;
+    text-align: center;
+    padding: var(--e5);
+    color: var(--encre-3);
+    font-size: var(--t-petit);
+}
+
+/* ------------------------------------------------------------
+   LE TEXTE DE LA CARTE
+   ------------------------------------------------------------ */
+.carte-corps {
+    display: grid;
+    gap: var(--e3);
+}
+
+.carte-entete {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--e5);
+    font-size: var(--t-micro);
+    letter-spacing: var(--l-label);
+    text-transform: uppercase;
+    color: var(--encre-3);
+}
+
+.carte-titre {
+    font-size: clamp(26px, 2.4vw + 14px, 46px);
+    font-weight: var(--g-gras);
+    font-variation-settings: 'wdth' var(--large-titre);
+    letter-spacing: var(--l-geant);
+    line-height: var(--i-titre);
+}
+
+/* Le lien couvre toute la carte sans emboîter de blocs dans un
+   <a>, ce qui garderait un arbre d'accessibilité confus. Le lien
+   reste un lien simple sur le titre, et son ::after s'étend sur
+   la carte entière. */
+.carte-titre a {
+    transition: color var(--d-vif) var(--courbe);
+}
+
+.carte-titre a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    border-radius: var(--r-grand);
+}
+
+.carte-projet {
+    position: relative;
+}
+
+.carte-projet:hover .carte-titre a {
+    color: var(--accent);
+}
+
+.carte-resume {
+    color: var(--encre-2);
+    max-width: 52ch;
+}
+
+.carte-etiquettes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e2);
+    margin-block-start: var(--e2);
+}
+
+/* ============================================================
+   ACCORDÉON DES COMPÉTENCES
+   ============================================================
+   Une ligne par catégorie, séparée par un filet. Le titre est un
+   <button> dans un <h3> : le bouton porte l'action et l'état,
+   le titre porte la hiérarchie.
+
+   Le repli ne se fait pas en animant `height` (impossible à
+   animer depuis `auto` sans mesure JS) mais `grid-template-rows`
+   de 0fr à 1fr, qui s'anime nativement et n'exige aucune
+   mesure. */
+.accordeon {
+    border-block-start: 1px solid var(--trait);
+}
+
+.accordeon-ligne {
+    border-block-end: 1px solid var(--trait);
+}
+
+.accordeon-bouton {
+    display: flex;
+    align-items: center;
+    gap: var(--e5);
+    width: 100%;
+    padding-block: var(--e5);
+    text-align: start;
+    font-family: var(--titre);
+    font-size: var(--t-ligne);
+    font-weight: var(--g-semi);
+    font-variation-settings: 'wdth' var(--large-titre);
+    letter-spacing: var(--l-titre);
+    line-height: var(--i-titre);
+    color: var(--encre-3);
+    transition: color var(--d-base) var(--courbe),
+                padding-inline-start var(--d-base) var(--courbe);
+}
+
+.accordeon-bouton:hover,
+.accordeon-bouton[aria-expanded="true"] {
+    color: var(--encre);
+}
+
+/* Le décalage au survol : la ligne avance vers la droite, comme
+   si on la tirait. Trois pixels, pas davantage. */
+.accordeon-bouton:hover {
+    padding-inline-start: var(--e2);
+}
+
+.accordeon-numero {
+    font-family: var(--texte);
+    font-size: var(--t-micro);
+    font-weight: var(--g-moyen);
+    letter-spacing: var(--l-label);
+    color: var(--encre-3);
+    font-variant-numeric: tabular-nums;
+}
+
+/* La croix qui devient un moins. On ne tourne qu'une des deux
+   barres : la croix pivote sur elle-même. */
+.accordeon-signe {
+    position: relative;
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    margin-inline-start: auto;
+}
+
+.accordeon-signe::before,
+.accordeon-signe::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 0;
+    width: 100%;
+    height: 1.5px;
+    background: currentColor;
+    transition: transform var(--d-base) var(--courbe);
+}
+
+.accordeon-signe::after {
+    transform: rotate(90deg);
+}
+
+.accordeon-bouton[aria-expanded="true"] .accordeon-signe::after {
+    transform: rotate(0deg);
+}
+
+.accordeon-panneau {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows var(--d-base) var(--courbe);
+}
+
+.accordeon-panneau[data-ouvert="true"] {
+    grid-template-rows: 1fr;
+}
+
+/* L'enfant direct doit avoir overflow: hidden, sinon le contenu
+   déborde pendant que la rangée est à 0fr. */
+.accordeon-contenu {
+    overflow: hidden;
+}
+
+.accordeon-liste {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e2) var(--e3);
+    padding-block: 0 var(--e6);
+    padding-inline-start: calc(var(--e5) + 2ch);
+    max-width: 70ch;
+}
+
+.accordeon-liste li {
+    padding: var(--e2) var(--e4);
+    border: 1px solid var(--trait);
+    border-radius: var(--r-rond);
+    background: var(--surface);
+    font-size: var(--t-petit);
+    color: var(--encre-2);
+}
+
+/* Sans JavaScript, tous les panneaux sont ouverts : la page
+   reste complète. */
+html:not(.js) .accordeon-panneau {
+    grid-template-rows: 1fr;
+}
+
+html:not(.js) .accordeon-signe {
+    display: none;
+}
+
+@media (max-width: 640px) {
+    .accordeon-liste {
+        padding-inline-start: 0;
     }
 }
 
-.frise-date {
+/* ============================================================
+   FRISE DU PARCOURS
+   ============================================================
+   Le titre reste collé à gauche pendant que les entrées
+   défilent à droite : `position: sticky` suffit, aucun
+   JavaScript n'est nécessaire.
+   ============================================================ */
+.parcours-corps {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: var(--e9);
+    align-items: start;
+}
+
+.parcours-colle {
+    position: sticky;
+    inset-block-start: 140px;
+}
+
+.frise {
+    display: grid;
+}
+
+.frise-entree {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--e5) var(--e7);
+    padding-block: var(--e7);
+    border-block-start: 1px solid var(--trait);
+}
+
+.frise-entree:last-child {
+    border-block-end: 1px solid var(--trait);
+}
+
+.frise-numero {
+    font-family: var(--titre);
     font-size: var(--t-micro);
-    font-weight: var(--g-semi);
+    font-weight: var(--g-gras);
     letter-spacing: var(--l-label);
-    text-transform: uppercase;
     color: var(--accent);
     font-variant-numeric: tabular-nums;
-    padding-top: 0.35em;
+    padding-block-start: 0.6em;
+}
+
+.frise-corps {
+    display: grid;
+    gap: var(--e3);
+}
+
+.frise-dates {
+    font-size: var(--t-micro);
+    letter-spacing: var(--l-label);
+    text-transform: uppercase;
+    color: var(--encre-3);
 }
 
 .frise-titre {
-    font-family: var(--titre);
     font-size: var(--t-h3);
-    letter-spacing: var(--l-titre);
-    margin-bottom: var(--e2);
+    font-weight: var(--g-gras);
 }
 
 .frise-lieu {
     font-size: var(--t-petit);
-    color: var(--encre-3);
-    margin-bottom: var(--e3);
-}
-
-.entree-frise p {
     color: var(--encre-2);
-    max-width: var(--mesure);
 }
 
-/* ------------------------------------------------------------
-   CONTACT
-   ------------------------------------------------------------ */
-.liens-contact {
-    display: flex;
-    flex-direction: column;
-    border-top: 1px solid var(--trait);
+.frise-texte {
+    color: var(--encre-2);
+    max-width: 56ch;
+    margin-block-start: var(--e2);
 }
 
-.lien-contact {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--e5);
-    padding: var(--e5) var(--e2);
-    border-bottom: 1px solid var(--trait);
+@media (max-width: 1024px) {
+    .parcours-corps {
+        grid-template-columns: 1fr;
+        gap: var(--e7);
+    }
 
-    font-size: clamp(16px, 2vw, 24px);
-    font-family: var(--titre);
-    letter-spacing: var(--l-titre);
-    text-align: left;
-    width: 100%;
-
-    /* On anime une translation, jamais le padding : modifier une
-       marge intérieure oblige le navigateur à refaire la mise en
-       page de la ligne à chaque image, là où une transformation est
-       calculée par la carte graphique seule. */
-    transition: transform var(--d-base) var(--courbe),
-                color var(--d-base) var(--courbe);
+    .parcours-colle {
+        position: static;
+    }
 }
 
-.lien-contact:hover {
-    color: var(--accent);
-    transform: translateX(var(--e3));
-}
-
-.lien-contact svg {
-    width: 18px;
-    height: 18px;
-    flex-shrink: 0;
-    transition: transform var(--d-base) var(--courbe);
-}
-
-.lien-contact:hover svg {
-    transform: translate(3px, -3px);
-}
-
-/* Confirmation après la copie de l'adresse. */
-.lien-contact.est-copie {
-    color: var(--accent);
-}
-
-/* ------------------------------------------------------------
-   SIGNAL « À COMPLÉTER »
-   ------------------------------------------------------------
-   Marque visible les contenus qu'il reste à rédiger, pour qu'ils
-   ne passent pas inaperçus en ligne.
-   ------------------------------------------------------------ */
-.a-completer {
-    display: inline-block;
-    font-size: var(--t-micro);
-    font-weight: var(--g-semi);
-    letter-spacing: var(--l-label);
-    text-transform: uppercase;
-    color: var(--attente);
-    background: var(--attente-voile);
-    border: 1px solid color-mix(in srgb, var(--attente) 40%, transparent);
-    border-radius: var(--r-rond);
-    padding: 2px var(--e3);
+@media (max-width: 560px) {
+    .frise-entree {
+        grid-template-columns: 1fr;
+        gap: var(--e3);
+    }
 }
 
 /* ============================================================
-   FICHES PROJET
-   ============================================================ */
-.fiche {
-    max-width: 860px;
-    margin-inline: auto;
-    padding-inline: clamp(var(--e5), 5vw, var(--e7));
-    padding-block: clamp(var(--e9), 16vh, var(--e10)) var(--e9);
-}
-
-/* Fil d'Ariane.
-
-   La catégorie était auparavant un petit label en capitales
-   espacées posé juste au-dessus du titre. C'est devenu la signature
-   visuelle des pages générées, et ça n'apportait rien : la même
-   information lue comme un chemin de navigation est plus utile, et
-   le titre redevient le premier élément de la page. */
-.fiche-fil {
+   BLOC EMAIL
+   ============================================================
+   L'adresse en grand, avec un bouton qui la copie. L'adresse
+   reste aussi un lien mailto : copier est un confort, pas le
+   seul chemin. */
+.email-ligne {
     display: flex;
-    align-items: center;
     flex-wrap: wrap;
-    gap: var(--e3);
-    font-size: var(--t-petit);
-    color: var(--encre-3);
-    margin-bottom: var(--e6);
+    align-items: center;
+    gap: var(--e4);
 }
 
-.fiche-fil a {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--e2);
+.email-adresse {
+    font-family: var(--titre);
+    font-size: clamp(20px, 2.6vw + 8px, 44px);
+    font-weight: var(--g-semi);
+    font-variation-settings: 'wdth' var(--large-titre);
+    letter-spacing: var(--l-titre);
+    word-break: break-word;
     transition: color var(--d-vif) var(--courbe);
 }
 
-.fiche-fil a:hover {
+.email-adresse:hover {
+    color: var(--accent);
+}
+
+/* Le retour de la copie. Il remplace le libellé du bouton
+   pendant deux secondes, et il est annoncé par aria-live. */
+.copie-retour {
+    font-size: var(--t-petit);
+    color: var(--accent);
+}
+
+/* ============================================================
+   MODALE DE CONTACT
+   ============================================================
+   Un <dialog> natif. Le navigateur fournit gratuitement le
+   piégeage du focus, la fermeture par Échap, le fond inerte et
+   le rôle ARIA : rien de tout cela n'est à réécrire.
+   ============================================================ */
+.modale {
+    width: min(560px, calc(100vw - var(--e8)));
+    padding: 0;
+    border: none;
+    border-radius: var(--r-grand);
+    background: var(--fond);
     color: var(--encre);
+    box-shadow: var(--ombre-haut);
+    /* Point de départ de l'ouverture. */
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+    transition: opacity var(--d-base) var(--courbe),
+                transform var(--d-base) var(--courbe),
+                overlay var(--d-base) allow-discrete,
+                display var(--d-base) allow-discrete;
 }
 
-.fiche-fil a svg {
-    transition: transform var(--d-vif) var(--courbe);
+.modale[open] {
+    opacity: 1;
+    transform: translateY(0) scale(1);
 }
 
-.fiche-fil a:hover svg {
-    transform: translateX(-2px);
+/* @starting-style donne au navigateur l'état « juste avant
+   l'ouverture ». Sans lui, un élément qui passe de display:none
+   à display:block n'a rien à animer et apparaît d'un coup. */
+@starting-style {
+    .modale[open] {
+        opacity: 0;
+        transform: translateY(16px) scale(0.98);
+    }
 }
 
-.fiche-fil > span[aria-hidden] {
-    color: var(--trait-fort);
+.modale::backdrop {
+    background: rgba(20, 19, 16, 0.5);
+    backdrop-filter: blur(3px);
+    opacity: 0;
+    transition: opacity var(--d-base) var(--courbe),
+                overlay var(--d-base) allow-discrete,
+                display var(--d-base) allow-discrete;
 }
 
-.fiche h1 {
-    font-size: clamp(38px, 7vw, 76px);
-    line-height: var(--i-titre);
-    letter-spacing: var(--l-geant);
-    margin-bottom: var(--e5);
+.modale[open]::backdrop {
+    opacity: 1;
 }
 
-.fiche-chapo {
-    font-size: var(--t-lead);
-    line-height: var(--i-serre);
-    color: var(--encre-2);
-    max-width: 46ch;
-    margin-bottom: var(--e7);
+@starting-style {
+    .modale[open]::backdrop {
+        opacity: 0;
+    }
 }
 
-/* Bandeau de métadonnées. Une liste de définition là encore :
-   chaque intitulé est associé à sa valeur. */
-.fiche-meta {
+.modale-corps {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
     gap: var(--e5);
-    padding-block: var(--e5);
-    border-block: 1px solid var(--trait);
-    margin-bottom: var(--e7);
+    padding: var(--e7);
 }
 
-.fiche-meta dt {
-    font-size: var(--t-micro);
-    font-weight: var(--g-semi);
-    letter-spacing: var(--l-label);
-    text-transform: uppercase;
-    color: var(--encre-3);
-    margin-bottom: var(--e2);
+.modale-entete {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--e5);
 }
 
-.fiche-meta dd {
-    font-size: var(--t-base);
-    color: var(--encre);
+.modale-titre {
+    font-size: var(--t-h3);
+    font-weight: var(--g-gras);
 }
 
-.fiche-visuel {
-    margin-bottom: var(--e7);
+.modale-fermer {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border-radius: 50%;
     border: 1px solid var(--trait);
+    transition: background-color var(--d-vif) var(--courbe),
+                border-color var(--d-vif) var(--courbe);
+}
+
+.modale-fermer:hover {
+    background: var(--surface);
+    border-color: var(--trait-fort);
+}
+
+.modale-texte {
+    color: var(--encre-2);
+}
+
+.modale-liens {
+    display: grid;
+    gap: var(--e2);
+    padding-block-start: var(--e3);
+    border-block-start: 1px solid var(--trait);
+}
+
+.modale-lien {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--e4);
+    padding: var(--e4);
+    margin-inline: calc(var(--e4) * -1);
     border-radius: var(--r-moyen);
+    transition: background-color var(--d-vif) var(--courbe);
+}
+
+.modale-lien:hover {
+    background: var(--surface);
+}
+
+.modale-lien span:first-child {
+    font-weight: var(--g-moyen);
+}
+
+.modale-lien span:last-child {
+    font-size: var(--t-petit);
+    color: var(--encre-3);
+}
+
+/* ============================================================
+   BOUTON « REVENIR EN HAUT »
+   ============================================================ */
+.vers-haut {
+    position: fixed;
+    inset-block-end: var(--e5);
+    inset-inline-end: var(--e5);
+    z-index: 90;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--bloc);
+    color: var(--sur-bloc);
+    box-shadow: var(--ombre);
+    opacity: 0;
+    transform: translateY(12px) scale(0.9);
+    pointer-events: none;
+    transition: opacity var(--d-base) var(--courbe),
+                transform var(--d-base) var(--courbe);
+}
+
+.vers-haut svg {
+    width: 18px;
+    height: 18px;
+}
+
+.vers-haut--visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+}
+
+/* ============================================================
+   VISUEL DE FICHE PROJET
+   ============================================================ */
+.fiche-visuel {
+    margin-block-end: var(--e8);
+    border-radius: var(--r-grand);
     overflow: hidden;
-    position: relative;
-    aspect-ratio: 16 / 10;
     background: var(--surface);
 }
 
 .fiche-visuel img {
     width: 100%;
-    height: 100%;
-    object-fit: cover;
 }
 
-.fiche-bloc {
-    margin-bottom: var(--e7);
-}
-
-.fiche-bloc h2 {
-    font-size: var(--t-h3);
-    margin-bottom: var(--e4);
-    padding-bottom: var(--e3);
-    border-bottom: 1px solid var(--trait);
-}
-
-.fiche-bloc p {
-    color: var(--encre-2);
-    line-height: var(--i-ample);
-    max-width: var(--mesure);
-}
-
-.fiche-bloc p + p {
-    margin-top: var(--e4);
-}
-
-.fiche-bloc ul {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e3);
-    max-width: var(--mesure);
-}
-
-.fiche-bloc li {
-    position: relative;
-    padding-left: var(--e4);
-    color: var(--encre-2);
-    line-height: var(--i-base);
-}
-
-/* Même raison que pour les compétences : un marqueur en flex
-   découperait les <li> contenant du <strong> en deux colonnes. */
-.fiche-bloc li::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0.62em;
-    width: 4px;
-    height: 4px;
-    border-radius: var(--r-rond);
-    background: var(--accent);
-}
-
-.fiche-etiquettes {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--e2);
-    margin-bottom: var(--e7);
-}
-
-/* Navigation d'une fiche à la suivante, en bas de page. */
-.fiche-suite {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--e5);
-    flex-wrap: wrap;
-    padding-top: var(--e6);
-    border-top: 1px solid var(--trait);
-}
-
-.fiche-suite a {
+.fiche-visuel figcaption {
+    padding: var(--e4);
     font-size: var(--t-petit);
     color: var(--encre-3);
-    transition: color var(--d-vif) var(--courbe);
 }
 
-.fiche-suite a:hover {
-    color: var(--accent);
+/* L'emplacement en attente de capture : même trame que les
+   cartes, pour qu'on reconnaisse le signal partout. */
+.fiche-visuel--vide {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 9;
+    background:
+        repeating-linear-gradient(
+            -45deg,
+            var(--surface) 0 10px,
+            var(--surface-2) 10px 20px);
 }
 
-.fiche-suite strong {
-    display: block;
-    font-family: var(--titre);
-    font-size: var(--t-h3);
-    font-weight: var(--g-normal);
-    color: var(--encre);
-    letter-spacing: var(--l-titre);
-    margin-top: var(--e1);
+.fiche-visuel--vide > div {
+    display: grid;
+    gap: var(--e3);
+    justify-items: center;
+    text-align: center;
+    padding: var(--e5);
+    color: var(--encre-3);
+    font-size: var(--t-petit);
+}
+
+/* Liens code et démo en bas de fiche. */
+.fiche-liens {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e3);
+    margin-block-start: var(--e5);
 }
