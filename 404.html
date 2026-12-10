@@ -17,11 +17,10 @@
     <link rel="icon" type="image/x-icon" href="/portfolio/favicon.ico" sizes="32x32">
     <link rel="apple-touch-icon" href="/portfolio/apple-touch-icon.png">
 
-    <link rel="preload" href="/portfolio/assets/fonts/inter-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap">
+    <!-- Les deux polices sont auto-hébergées : aucune requête vers
+         un service tiers sur le chemin critique. -->
+    <link rel="preload" href="/portfolio/assets/fonts/archivo-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/portfolio/assets/fonts/space-grotesk-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
 
     <link rel="stylesheet" href="/portfolio/assets/css/variables.css">
     <link rel="stylesheet" href="/portfolio/assets/css/base.css">
@@ -107,8 +106,8 @@
     </p>
 
     <div class="erreur-actions">
-        <a href="/portfolio/" class="bouton bouton-plein">Retour à l'accueil</a>
-        <a href="/portfolio/#projets" class="bouton bouton-creux">Voir les projets</a>
+        <a href="/portfolio/" class="bouton bouton--plein">Retour à l'accueil</a>
+        <a href="/portfolio/#projets" class="bouton bouton--contour">Voir les projets</a>
     </div>
 </main>
 
