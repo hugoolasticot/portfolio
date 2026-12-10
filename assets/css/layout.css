@@ -186,41 +186,13 @@
     background: rgba(0, 0, 0, 0.1);
 }
 
-/* Le petit groupe de droite : horloge, thème, contact. */
+/* Le petit groupe de droite : thème, menu, contact. */
 .barre-outils {
     display: flex;
     align-items: center;
     gap: var(--e2);
     margin-inline-start: auto;
     padding-inline-start: var(--e4);
-}
-
-/* Horloge locale. Les chiffres sont tabulaires : sans cela, la
-   largeur change à chaque seconde et la barre tremble. */
-.barre-horloge {
-    display: flex;
-    align-items: center;
-    gap: var(--e2);
-    font-size: var(--t-micro);
-    letter-spacing: 0.08em;
-    color: var(--sur-bloc-2);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-}
-
-.barre-horloge::before {
-    content: '';
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: var(--accent);
-    /* Le point qui bat : le seul mouvement permanent du site. */
-    animation: pouls 2.6s var(--courbe) infinite;
-}
-
-@keyframes pouls {
-    0%, 100% { opacity: 1; }
-    50%      { opacity: 0.25; }
 }
 
 /* ============================================================
@@ -277,10 +249,6 @@
 
     .barre-pilule .barre-burger {
         display: inline-flex;
-    }
-
-    .barre-horloge {
-        display: none;
     }
 
     /* Le panneau se déplie sous la pilule. Il est caché par
