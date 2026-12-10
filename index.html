@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Hugo Challaye — Développement</title>
-    <meta name="description" content="Portfolio de Hugo Challaye, étudiant en BUT Informatique. Projets en PHP, PostgreSQL, Python, Java et développement web.">
+    <meta name="description" content="Portfolio de Hugo Challaye, étudiant en BUT Informatique à l'IUT Gustave Eiffel. Projets en PHP, PostgreSQL, Python, Java et développement web.">
     <meta name="author" content="Hugo Challaye">
     <link rel="canonical" href="https://hugoolasticot.github.io/portfolio/">
 
@@ -18,10 +18,12 @@
     <meta property="og:locale" content="fr_FR">
     <meta name="twitter:card" content="summary_large_image">
 
-    <!-- Couleur de la barre du navigateur sur mobile, accordée au
-         thème du système. -->
+    <!-- Couleur de la barre du navigateur sur mobile. La première
+         suit le thème du système, la seconde est réécrite par
+         navigation.js quand on bascule à la main. -->
     <meta name="theme-color" content="#F2EFE8" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#0E0D0C" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#F2EFE8">
 
     <!-- Le SVG est net à toutes les tailles, mais Safari avant la
          version 16 et certains agrégateurs de liens ne le lisent
@@ -29,6 +31,19 @@
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="icon" type="image/x-icon" href="favicon.ico" sizes="32x32">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+    <!-- Les deux polices sont auto-hébergées : aucune requête vers
+         un service tiers sur le chemin critique. On les précharge
+         parce qu'elles ne sont découvertes qu'après l'analyse du
+         CSS, soit deux allers-retours trop tard. -->
+    <link rel="preload" href="assets/fonts/archivo-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/space-grotesk-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
+
+    <link rel="stylesheet" href="assets/css/variables.css">
+    <link rel="stylesheet" href="assets/css/base.css">
+    <link rel="stylesheet" href="assets/css/layout.css">
+    <link rel="stylesheet" href="assets/css/composants.css">
+    <link rel="stylesheet" href="assets/css/animations.css">
 
     <!-- Données structurées : aident les moteurs de recherche à
          comprendre qui je suis et sur quoi je travaille. -->
@@ -38,63 +53,35 @@
         "@type": "Person",
         "name": "Hugo Challaye",
         "url": "https://hugoolasticot.github.io/portfolio/",
-        "jobTitle": "Étudiant en BUT Informatique",
-        "description": "Étudiant en BUT Informatique à l'IUT Gustave Eiffel, spécialité Réalisation d'applications.",
-        "affiliation": {
+        "email": "challayehugo.pro@gmail.com",
+        "description": "Étudiant en BUT Informatique, spécialité Réalisation d'applications.",
+        "knowsLanguage": ["fr", "en", "es"],
+        "knowsAbout": ["PHP", "PostgreSQL", "Python", "Java", "SQL", "JavaScript", "Algorithmique", "Réseaux"],
+        "alumniOf": {
             "@type": "CollegeOrUniversity",
-            "name": "IUT Gustave Eiffel — Université Gustave Eiffel",
+            "name": "IUT Gustave Eiffel, Université Gustave Eiffel",
             "address": {
                 "@type": "PostalAddress",
                 "addressLocality": "Champs-sur-Marne",
                 "addressCountry": "FR"
             }
         },
-        "knowsAbout": [
-            "PHP", "PostgreSQL", "SQL", "MySQL", "Python", "Java", "JavaFX",
-            "JavaScript", "HTML", "CSS", "C", "Linux", "Git", "Réseaux"
-        ],
-        "knowsLanguage": [
-            { "@type": "Language", "name": "Français" },
-            { "@type": "Language", "name": "Anglais" },
-            { "@type": "Language", "name": "Espagnol" }
-        ],
         "sameAs": [
             "https://github.com/hugoolasticot",
-            "https://www.linkedin.com/in/hugo-challaye-ab300a339/"
+            "https://www.linkedin.com/in/hugo-challaye"
         ]
     }
     </script>
 
-    <!-- La police de texte est servie par le site lui-même : voir
-         la règle @font-face en haut de base.css. preload la
-         demande dès la lecture du <head>, sans attendre que le CSS
-         soit analysé. crossorigin est obligatoire pour les
-         polices, même quand elles viennent du même domaine. -->
-    <link rel="preload" href="assets/fonts/inter-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
+    <!-- Applique le thème avant le premier affichage. Doit rester
+         en ligne et sans defer : sinon on voit un éclair de thème
+         clair avant que le sombre ne se pose.
 
-    <!-- La police de titre vient de Google Fonts. preconnect ouvre
-         la connexion pendant que le HTML finit d'être analysé, ce
-         qui évite d'attendre la poignée de main TLS au moment où
-         la feuille de style est demandée. -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap">
-
-    <!-- variables.css d'abord : il définit les jetons que les trois
-         autres fichiers emploient. -->
-    <link rel="stylesheet" href="assets/css/variables.css">
-    <link rel="stylesheet" href="assets/css/base.css">
-    <link rel="stylesheet" href="assets/css/layout.css">
-    <link rel="stylesheet" href="assets/css/composants.css">
-
-    <!-- Ce script doit rester ici, en haut de page et sans defer :
-         il applique le thème avant le premier affichage, ce qui
-         évite un éclair de thème clair chez les visiteurs en
-         thème sombre. -->
+         Pose aussi la classe .js, qui conditionne tout ce qui est
+         caché en attendant une animation. Sans JavaScript, rien
+         n'est caché. -->
     <script>
         (function () {
-            // Signale au CSS que le JavaScript tourne : voir les
-            // règles html:not(.js) et html.js.
             document.documentElement.classList.add('js');
 
             var choix = null;
@@ -110,542 +97,784 @@
     </script>
 </head>
 
-<body data-scene="accueil">
+<body>
 
 <a class="saut-contenu" href="#contenu">Aller au contenu principal</a>
 
+<!-- Barre de progression du défilement : un filet d'accent en
+     haut de l'écran, dont la largeur est pilotée par scroll.js. -->
+<div class="progression" aria-hidden="true"></div>
+
 <!-- ============================================================
-     LA SCÈNE 3D
+     BARRE DE NAVIGATION
      ============================================================
-     Purement décorative : aria-hidden la retire de l'arbre
-     d'accessibilité, et aucun de ses éléments n'est focusable.
-     Le conteneur reste vide si WebGL est indisponible, sans rien
-     casser de la page.
+     Fine, flottante, persistante. Elle contient l'indicateur de
+     section active (aria-current, posé par scroll.js), l'heure
+     locale, la bascule de thème et l'accès au contact.
      ============================================================ -->
-<div class="scene-3d" aria-hidden="true"></div>
+<header class="barre">
+    <div class="barre-pilule">
+        <a class="barre-marque" href="#accueil">
+            Hugo Challaye
+        </a>
 
-<header class="entete">
-    <a class="entete-nom" href="#accueil">Hugo Challaye</a>
-
-    <div class="entete-droite">
-        <nav class="nav-principale" aria-label="Navigation principale">
-            <ul>
-                <li><a href="#apropos">À propos</a></li>
-                <li><a href="#competences">Compétences</a></li>
-                <li><a href="#projets">Projets</a></li>
-                <li><a href="#parcours">Parcours</a></li>
-                <li><a href="#contact">Contact</a></li>
-            </ul>
+        <nav class="barre-liens" id="barre-liens" aria-label="Navigation principale">
+            <a href="#apropos">À propos</a>
+            <a href="#projets">Projets</a>
+            <a href="#competences">Compétences</a>
+            <a href="#parcours">Parcours</a>
         </nav>
 
-        <button type="button" class="bouton-icone bascule-theme" aria-label="Basculer entre le thème clair et le thème sombre">
-            <svg class="icone-lune" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" width="17" height="17" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-            <svg class="icone-soleil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" width="17" height="17" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-        </button>
+        <div class="barre-outils">
+            <p class="barre-horloge">
+                <span class="lecteur-seul">Heure locale à Paris :</span>
+                <span data-horloge>--:--:--</span>
+            </p>
 
-        <button type="button" class="bouton-icone menu-bascule" aria-expanded="false" aria-controls="nav-principale" aria-label="Ouvrir le menu">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" width="17" height="17" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-        </button>
+            <button type="button" class="bouton-icone bascule-theme" aria-label="Passer au thème sombre">
+                <svg class="icone-lune" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" width="17" height="17" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                <svg class="icone-soleil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" width="17" height="17" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+            </button>
+
+            <button type="button" class="bouton-icone barre-burger" aria-expanded="false" aria-controls="barre-liens" aria-label="Ouvrir le menu">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" width="17" height="17" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            </button>
+
+            <a class="bouton bouton--clair" href="#contact" data-ouvre-modale>
+                <span class="barre-contact-libelle">Me contacter</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+            </a>
+        </div>
     </div>
 </header>
 
-<main class="contenu" id="contenu" tabindex="-1">
+<main id="contenu" tabindex="-1">
 
     <!-- ========================================================
-         01 — ACCUEIL
+         1 — ACCUEIL
          ======================================================== -->
-    <section id="accueil" class="accueil section-large">
-        <div class="accueil-haut">
-            <p class="label">Portfolio · 2026</p>
-            <p class="label">IUT Gustave Eiffel · Champs-sur-Marne</p>
+    <section class="accueil coque" id="accueil" tabindex="-1" aria-labelledby="titre-accueil">
+
+        <div class="accueil-haut reveler">
+            <span>Portfolio — 2026</span>
+            <span>IUT Gustave Eiffel · Champs-sur-Marne</span>
+            <span>BUT Informatique · Réalisation d'applications</span>
         </div>
 
-        <h1 class="accueil-nom">
-            <span class="ligne-1">Hugo</span>
-            <span class="ligne-2">Challaye</span>
+        <h1 class="accueil-titre" id="titre-accueil">
+            <span class="accueil-ligne" data-titre-anime>Hugo</span>
+            <span class="accueil-ligne accueil-ligne--decalee" data-titre-anime>Challaye</span>
         </h1>
 
         <div class="accueil-bas">
-            <p class="accueil-accroche">
-                Je construis des applications web et j'aime démonter
-                ce qu'il y a dessous : les algorithmes, les bases de
-                données, les réseaux.
+            <p class="accueil-accroche reveler" data-retard="0.1">
+                Je construis des applications web et je démonte ce qu'il y a dessous :
+                les algorithmes, les bases de données, les réseaux.
             </p>
 
-            <p class="indice-scroll">Faites défiler</p>
-        </div>
-    </section>
-
-    <!-- ========================================================
-         02 — À PROPOS
-         ======================================================== -->
-    <section id="apropos" class="section-large">
-        <h2 class="section-titre">
-            <span class="numero">02</span>
-            <span>À propos</span>
-        </h2>
-
-        <div class="duo">
-            <p class="enonce a-reveler">
-                Comprendre <em>comment</em> ça marche, avant de
-                s'en servir.
+            <p class="accueil-indicateur reveler" data-retard="0.2">
+                <span aria-hidden="true"></span>
+                Faites défiler
             </p>
-
-            <div class="duo-texte a-reveler">
-                <p>
-                    J'ai 20 ans et je suis étudiant en BUT Informatique
-                    à l'IUT Gustave Eiffel de Champs-sur-Marne, en
-                    spécialité Réalisation d'applications.
-                </p>
-                <p>
-                    Je travaille surtout en PHP et PostgreSQL sur le
-                    web, en Python et en Java sur le reste. Ce qui
-                    m'intéresse dans un projet, c'est rarement la
-                    surface : c'est le schéma de la base derrière le
-                    formulaire, l'algorithme derrière le déplacement
-                    d'un personnage, les quatre trames qui s'échangent
-                    avant qu'une machine reçoive son adresse IP.
-                </p>
-                <p>
-                    C'est aussi pour ça que ce site a un objet en verre
-                    au milieu : on le traverse pour voir la structure
-                    en dessous. Il est écrit à la main, sans framework,
-                    et son code est <a href="https://github.com/hugoolasticot/portfolio" class="lien-fleche" target="_blank" rel="noopener">ouvert sur GitHub<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>.
-                </p>
-                <p>
-                    Je parle français, anglais (B1) et un peu espagnol
-                    (A2).
-                </p>
-            </div>
         </div>
+
     </section>
 
     <!-- ========================================================
-         03 — COMPÉTENCES
-         ======================================================== -->
-    <section id="competences" class="section-large">
-        <h2 class="section-titre">
-            <span class="numero">03</span>
-            <span>Compétences</span>
-        </h2>
-
-        <div class="grille-competences">
-            <article class="groupe-competences">
-                <h3>Langages</h3>
-                <ul>
-                    <li>PHP</li>
-                    <li>Python</li>
-                    <li>Java <span class="precision">(dont JavaFX)</span></li>
-                    <li>JavaScript</li>
-                    <li>SQL</li>
-                    <li>HTML / CSS</li>
-                    <li>C</li>
-                </ul>
-            </article>
-
-            <article class="groupe-competences">
-                <h3>Bases de données</h3>
-                <ul>
-                    <li>PostgreSQL</li>
-                    <li>MySQL</li>
-                    <li>Modélisation relationnelle</li>
-                    <li>Requêtes et jointures</li>
-                </ul>
-            </article>
-
-            <article class="groupe-competences">
-                <h3>Systèmes et réseaux</h3>
-                <ul>
-                    <li>Linux</li>
-                    <li>Netkit-ng</li>
-                    <li>Wireshark</li>
-                    <li>DHCP, adressage IPv4</li>
-                </ul>
-            </article>
-
-            <article class="groupe-competences">
-                <h3>Outils</h3>
-                <ul>
-                    <li>Git / GitHub</li>
-                    <li>VS Code</li>
-                    <li>Eclipse</li>
-                    <li>Suite Office</li>
-                </ul>
-            </article>
-
-            <article class="groupe-competences">
-                <h3>Méthodes</h3>
-                <ul>
-                    <li>Programmation orientée objet</li>
-                    <li>Architecture MVC</li>
-                    <li>Algorithmique et graphes</li>
-                    <li>Travail en équipe et en binôme</li>
-                </ul>
-            </article>
-
-            <article class="groupe-competences">
-                <h3>Langues</h3>
-                <ul>
-                    <li>Français <span class="precision">(langue maternelle)</span></li>
-                    <li>Anglais <span class="precision">(B1)</span></li>
-                    <li>Espagnol <span class="precision">(A2)</span></li>
-                </ul>
-            </article>
-        </div>
-    </section>
-
-    <!-- ========================================================
-         04 — PROJETS
+         BANDEAU DÉFILANT
          ========================================================
-         Les boutons radio pilotent le filtre en CSS pur : il
-         fonctionne même sans JavaScript. Ils sont placés avant la
-         grille parce que les sélecteurs de composants.css
-         remontent du radio coché vers ses frères suivants.
+         Une respiration entre deux sections. Le second ruban est
+         une copie exacte du premier, masquée aux lecteurs
+         d'écran : il sert uniquement à rendre la boucle continue.
          ======================================================== -->
-    <section id="projets" class="section-large">
-        <h2 class="section-titre">
-            <span class="numero">04</span>
-            <span>Projets</span>
-        </h2>
+    <div class="bandeau" aria-hidden="true">
+        <div class="bandeau-ruban">
+            <span class="bandeau-mot">PHP</span>
+            <span class="bandeau-mot">PostgreSQL</span>
+            <span class="bandeau-mot">Python</span>
+            <span class="bandeau-mot">Java</span>
+            <span class="bandeau-mot">SQL</span>
+            <span class="bandeau-mot">JavaScript</span>
+            <span class="bandeau-mot">Linux</span>
+            <span class="bandeau-mot">Git</span>
+        </div>
+        <div class="bandeau-ruban">
+            <span class="bandeau-mot">PHP</span>
+            <span class="bandeau-mot">PostgreSQL</span>
+            <span class="bandeau-mot">Python</span>
+            <span class="bandeau-mot">Java</span>
+            <span class="bandeau-mot">SQL</span>
+            <span class="bandeau-mot">JavaScript</span>
+            <span class="bandeau-mot">Linux</span>
+            <span class="bandeau-mot">Git</span>
+        </div>
+    </div>
 
-        <fieldset style="border:0;padding:0;margin:0;">
-            <legend class="lecteur-seul">Filtrer les projets par technologie</legend>
+    <!-- ========================================================
+         2 — À PROPOS
+         ======================================================== -->
+    <section class="section coque" id="apropos" tabindex="-1" aria-labelledby="titre-apropos">
 
-            <input type="radio" name="filtre" id="f-tous"   class="radios-filtre" checked>
-            <input type="radio" name="filtre" id="f-web"    class="radios-filtre">
-            <input type="radio" name="filtre" id="f-php"    class="radios-filtre">
-            <input type="radio" name="filtre" id="f-python" class="radios-filtre">
-            <input type="radio" name="filtre" id="f-java"   class="radios-filtre">
-            <input type="radio" name="filtre" id="f-sql"    class="radios-filtre">
-            <input type="radio" name="filtre" id="f-reseau" class="radios-filtre">
+        <div class="section-tete">
+            <p class="section-etiquette"><span>01 — À propos</span></p>
+            <h2 class="section-titre" id="titre-apropos" data-titre-anime>Comprendre comment ça marche, avant de s'en servir</h2>
+        </div>
 
-            <div class="etiquettes-filtre">
-                <label class="etiquette-filtre" for="f-tous">Tous</label>
-                <label class="etiquette-filtre" for="f-web">Web</label>
-                <label class="etiquette-filtre" for="f-php">PHP</label>
-                <label class="etiquette-filtre" for="f-python">Python</label>
-                <label class="etiquette-filtre" for="f-java">Java</label>
-                <label class="etiquette-filtre" for="f-sql">SQL</label>
-                <label class="etiquette-filtre" for="f-reseau">Réseau</label>
+        <div class="apropos-corps">
+
+            <!-- TODO Hugo : portrait à déposer en
+                 assets/img/portrait.webp (800 × 1000, moins de
+                 150 Ko), puis remplacer ce bloc par :
+                 <img src="assets/img/portrait.webp" alt="Portrait de Hugo Challaye"
+                      width="800" height="1000" loading="lazy" decoding="async" class="parallaxe"> -->
+            <figure class="apropos-portrait carte-media--vide reveler" data-reveler="echelle">
+                <div class="carte-vide-texte">
+                    <span class="attente">Photo à venir</span>
+                    <figcaption>Portrait à ajouter</figcaption>
+                </div>
+            </figure>
+
+            <div class="apropos-texte">
+                <p class="apropos-chapo reveler">
+                    J'ai 20 ans et je suis étudiant en BUT Informatique à l'IUT Gustave Eiffel
+                    de Champs-sur-Marne, en spécialité Réalisation d'applications.
+                </p>
+
+                <p class="reveler" data-retard="0.08">
+                    Je travaille surtout en PHP et PostgreSQL sur le web, en Python et en Java
+                    sur le reste. Ce qui m'intéresse dans un projet, c'est rarement la surface :
+                    c'est le schéma de la base derrière le formulaire, l'algorithme derrière le
+                    déplacement d'un personnage, les quatre trames qui s'échangent avant qu'une
+                    machine reçoive son adresse IP.
+                </p>
+
+                <p class="reveler" data-retard="0.16">
+                    Je travaille projet par projet, en commençant par le modèle de données ou la
+                    structure avant d'écrire une ligne d'interface. Ce site est construit de la
+                    même façon : écrit à la main, sans framework, et son code est ouvert sur
+                    <a href="https://github.com/hugoolasticot/portfolio" rel="noopener">GitHub</a>.
+                </p>
+
+                <dl class="apropos-reperes reveler" data-retard="0.24">
+                    <div class="apropos-repere">
+                        <dt>Formation</dt>
+                        <dd>BUT Informatique</dd>
+                    </div>
+                    <div class="apropos-repere">
+                        <dt>Spécialité</dt>
+                        <dd>Réalisation d'applications</dd>
+                    </div>
+                    <div class="apropos-repere">
+                        <dt>Langues</dt>
+                        <dd>FR · EN B1 · ES A2</dd>
+                    </div>
+                </dl>
             </div>
 
-            <div class="grille-projets">
-
-                <!-- Projet phare : occupe deux colonnes au-delà de
-                     1100 px, et passe son visuel à côté du texte. -->
-                <a href="pages/projets/campusconnect.html" class="carte-projet est-phare web php sql">
-                    <div class="visuel-projet">
-                        <!-- TODO Hugo : capture de CampusConnect à ajouter en
-                             assets/img/projets/campusconnect.webp, puis
-                             remplacer ce bloc par :
-                             <img src="assets/img/projets/campusconnect.webp" alt="Page d'accueil de CampusConnect" width="1200" height="750" loading="lazy" decoding="async"> -->
-                        <div class="visuel-absent"><span>CampusConnect</span></div>
-                    </div>
-                    <div class="corps-projet">
-                        <div class="entete-projet">
-                            <span class="numero-projet">01 · SAÉ</span>
-                            <span class="numero-projet">2025-2026</span>
-                        </div>
-                        <h3>CampusConnect</h3>
-                        <p>
-                            Plateforme d'entraide entre étudiants pour
-                            s'échanger des cours. J'y ai développé
-                            l'authentification et la messagerie, en
-                            binôme, dans une équipe de quatre.
-                        </p>
-                        <div class="etiquettes">
-                            <span class="etiquette">PHP</span>
-                            <span class="etiquette">PostgreSQL</span>
-                            <span class="etiquette">HTML / CSS</span>
-                        </div>
-                        <span class="lien-fleche">Voir le projet<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></span>
-                    </div>
-                </a>
-
-                <a href="pages/projets/zarza-ski.html" class="carte-projet web php sql">
-                    <div class="visuel-projet">
-                        <img src="assets/img/projets/zarza-ski.webp" alt="Page d'accueil de Zarza-Ski présentant les formules et les tarifs réduits" width="1200" height="600" loading="lazy" decoding="async">
-                    </div>
-                    <div class="corps-projet">
-                        <div class="entete-projet">
-                            <span class="numero-projet">02 · SAÉ 2-04</span>
-                            <span class="numero-projet">2025-2026</span>
-                        </div>
-                        <h3>Zarza-Ski</h3>
-                        <p>
-                            Gestion des forfaits et des réservations
-                            d'une station de ski. Projet individuel,
-                            de la conception du schéma relationnel
-                            jusqu'à la mise en production.
-                        </p>
-                        <div class="etiquettes">
-                            <span class="etiquette">PHP</span>
-                            <span class="etiquette">PostgreSQL</span>
-                            <span class="etiquette">SQL</span>
-                        </div>
-                        <span class="lien-fleche">Voir le projet<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></span>
-                    </div>
-                </a>
-
-                <a href="pages/projets/wall-is-you.html" class="carte-projet python">
-                    <div class="visuel-projet">
-                        <img src="assets/img/projets/wall-is-you.webp" alt="Grille de jeu du donjon Wall Is You avec ses salles pivotables" width="1194" height="748" loading="lazy" decoding="async">
-                    </div>
-                    <div class="corps-projet">
-                        <div class="entete-projet">
-                            <span class="numero-projet">03 · SAÉ</span>
-                            <span class="numero-projet">2025-2026</span>
-                        </div>
-                        <h3>Wall Is You</h3>
-                        <p>
-                            Jeu de donjon où le joueur est le décor et
-                            l'aventurier se déplace seul. Moteur de jeu,
-                            pathfinding en parcours de graphe, interface
-                            fltk.
-                        </p>
-                        <div class="etiquettes">
-                            <span class="etiquette">Python</span>
-                            <span class="etiquette">fltk</span>
-                            <span class="etiquette">Algorithmes</span>
-                        </div>
-                        <span class="lien-fleche">Voir le projet<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></span>
-                    </div>
-                </a>
-
-                <a href="pages/projets/conseil-schtroumpfs.html" class="carte-projet java">
-                    <div class="visuel-projet">
-                        <img src="assets/img/projets/conseil-schtroumpfs.webp" alt="Écran de gestion des ressources du jeu Conseil des Schtroumpfs" width="1021" height="707" loading="lazy" decoding="async">
-                    </div>
-                    <div class="corps-projet">
-                        <div class="entete-projet">
-                            <span class="numero-projet">04 · SAÉ POO</span>
-                            <span class="numero-projet">2025-2026</span>
-                        </div>
-                        <h3>Conseil des Schtroumpfs</h3>
-                        <p>
-                            Jeu de gestion sur douze mois, en Java 25 et
-                            architecture MVC stricte. Sept ressources,
-                            des événements aléatoires et un système de
-                            crises.
-                        </p>
-                        <div class="etiquettes">
-                            <span class="etiquette">Java 25</span>
-                            <span class="etiquette">MVC</span>
-                            <span class="etiquette">POO</span>
-                        </div>
-                        <span class="lien-fleche">Voir le projet<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></span>
-                    </div>
-                </a>
-
-                <a href="pages/projets/mont-saint-michel.html" class="carte-projet web">
-                    <div class="visuel-projet">
-                        <img src="assets/img/projets/mont-saint-michel.webp" alt="Page d'accueil du site de médiation culturelle sur le Mont Saint-Michel" width="1200" height="576" loading="lazy" decoding="async">
-                    </div>
-                    <div class="corps-projet">
-                        <div class="entete-projet">
-                            <span class="numero-projet">05 · Universitaire</span>
-                            <span class="numero-projet">2024-2025</span>
-                        </div>
-                        <h3>Le Mont Saint-Michel</h3>
-                        <p>
-                            Site de médiation culturelle sur le site
-                            UNESCO, en HTML, CSS et JavaScript. Projet
-                            collaboratif en équipe de six.
-                        </p>
-                        <div class="etiquettes">
-                            <span class="etiquette">HTML</span>
-                            <span class="etiquette">CSS</span>
-                            <span class="etiquette">JavaScript</span>
-                        </div>
-                        <span class="lien-fleche">Voir le projet<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></span>
-                    </div>
-                </a>
-
-                <a href="pages/projets/exploration-algorithmique.html" class="carte-projet python">
-                    <div class="visuel-projet">
-                        <!-- TODO Hugo : capture à ajouter en
-                             assets/img/projets/exploration-algorithmique.webp -->
-                        <div class="visuel-absent"><span>Automates</span></div>
-                    </div>
-                    <div class="corps-projet">
-                        <div class="entete-projet">
-                            <span class="numero-projet">06 · SAÉ 2-02</span>
-                            <span class="numero-projet">2024-2025</span>
-                        </div>
-                        <h3>Exploration algorithmique</h3>
-                        <p>
-                            Théorie des automates et des langages
-                            formels implémentée en Python :
-                            déterminisation, complémentation, automate
-                            produit, minimisation par l'algorithme de
-                            Moore.
-                        </p>
-                        <div class="etiquettes">
-                            <span class="etiquette">Python</span>
-                            <span class="etiquette">Automates</span>
-                            <span class="etiquette">Graphes</span>
-                        </div>
-                        <span class="lien-fleche">Voir le projet<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></span>
-                    </div>
-                </a>
-
-                <a href="pages/projets/serveur-dhcp.html" class="carte-projet reseau">
-                    <div class="visuel-projet">
-                        <!-- TODO Hugo : capture Wireshark à ajouter en
-                             assets/img/projets/serveur-dhcp.webp -->
-                        <div class="visuel-absent"><span>DHCP</span></div>
-                    </div>
-                    <div class="corps-projet">
-                        <div class="entete-projet">
-                            <span class="numero-projet">07 · SAÉ Réseaux</span>
-                            <span class="numero-projet">2024-2025</span>
-                        </div>
-                        <h3>Serveur DHCP</h3>
-                        <p>
-                            Réseau virtuel de cinq machines sous
-                            Netkit-ng, serveur DHCP configuré à la main
-                            et analyse des quatre trames de
-                            l'attribution d'adresse sous Wireshark.
-                        </p>
-                        <div class="etiquettes">
-                            <span class="etiquette">Linux</span>
-                            <span class="etiquette">Netkit-ng</span>
-                            <span class="etiquette">Wireshark</span>
-                        </div>
-                        <span class="lien-fleche">Voir le projet<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></span>
-                    </div>
-                </a>
-
-            </div>
-        </fieldset>
+        </div>
     </section>
 
     <!-- ========================================================
-         05 — PARCOURS
+         3 — PROJETS
          ========================================================
-         Une liste de définition : chaque date est associée à son
-         contenu. La structure se lit correctement même sans
-         feuille de style.
+         Le cœur du site. Chaque carte porte ses technologies dans
+         data-tech, ce qui permet au filtre de travailler sans
+         tenir de liste en JavaScript.
+
+         Le média de chaque carte est prêt à recevoir une vidéo :
+         les <source> portent data-src plutôt que src, pour que
+         rien ne soit téléchargé avant le survol. Tant que le
+         fichier n'existe pas, la carte se comporte exactement
+         comme une carte sans vidéo.
          ======================================================== -->
-    <section id="parcours" class="section-large">
-        <h2 class="section-titre">
-            <span class="numero">05</span>
-            <span>Parcours</span>
-        </h2>
+    <section class="section coque" id="projets" tabindex="-1" aria-labelledby="titre-projets">
 
-        <dl class="frise">
-            <div class="entree-frise">
-                <dt class="frise-date">2024 — 2027</dt>
-                <dd>
-                    <h3 class="frise-titre">BUT Informatique</h3>
-                    <p class="frise-lieu">IUT Gustave Eiffel, Champs-sur-Marne</p>
-                    <p>
-                        Spécialité Réalisation d'applications.
-                        Développement web et logiciel, bases de
-                        données, algorithmique, réseaux et systèmes.
-                        Chaque semestre s'articule autour de projets
-                        longs (les SAÉ), menés seul ou en équipe.
-                    </p>
-                </dd>
-            </div>
+        <div class="section-tete">
+            <p class="section-etiquette"><span>02 — Projets</span></p>
+            <h2 class="section-titre section-titre--large" id="titre-projets" data-titre-anime>Sept projets, du schéma de base jusqu'à la mise en ligne</h2>
+        </div>
 
-            <div class="entree-frise">
-                <dt class="frise-date">2024</dt>
-                <dd>
-                    <h3 class="frise-titre">Baccalauréat</h3>
-                    <p class="frise-lieu">
-                        <!-- TODO Hugo : établissement, ville, et
-                             spécialités suivies en terminale. -->
-                        <span class="a-completer">à compléter</span>
-                    </p>
-                    <p>
-                        Série et spécialités à renseigner.
-                    </p>
-                </dd>
-            </div>
+        <div class="filtres" role="group" aria-label="Filtrer les projets par technologie">
+            <button type="button" class="filtre" data-filtre="tous"   aria-pressed="true">Tous</button>
+            <button type="button" class="filtre" data-filtre="web"    aria-pressed="false">Web</button>
+            <button type="button" class="filtre" data-filtre="php"    aria-pressed="false">PHP</button>
+            <button type="button" class="filtre" data-filtre="python" aria-pressed="false">Python</button>
+            <button type="button" class="filtre" data-filtre="java"   aria-pressed="false">Java</button>
+            <button type="button" class="filtre" data-filtre="sql"    aria-pressed="false">SQL</button>
+            <button type="button" class="filtre" data-filtre="reseau" aria-pressed="false">Réseau</button>
+        </div>
 
-            <div class="entree-frise">
-                <dt class="frise-date">Expériences</dt>
-                <dd>
-                    <h3 class="frise-titre">
-                        <span class="a-completer">à compléter</span>
-                    </h3>
-                    <p>
-                        <!-- TODO Hugo : stages, jobs d'été, projets
-                             personnels hors cursus, associations.
-                             Supprimer cette entrée s'il n'y a rien
-                             à y mettre pour l'instant. -->
-                        Stages, emplois saisonniers ou projets menés
-                        en dehors des cours.
+        <!-- Région annoncée aux lecteurs d'écran après un filtrage. -->
+        <p class="lecteur-seul" role="status" aria-live="polite" data-annonce-filtre></p>
+
+        <div class="grille-projets">
+
+            <!-- ---- 01 — CampusConnect (projet phare) ---- -->
+            <article class="carte-projet carte-projet--large reveler" data-tech="web php sql">
+                <!-- TODO Hugo : capture de CampusConnect à déposer en
+                     assets/img/projets/campusconnect.webp -->
+                <div class="carte-media carte-media--vide" data-video>
+                    <div class="carte-vide-texte">
+                        <span class="attente">Capture et vidéo à venir</span>
+                        <span>assets/img/projets/campusconnect.webp</span>
+                    </div>
+                    <video muted loop playsinline preload="none" aria-hidden="true">
+                        <source data-src="assets/video/campusconnect.webm" type="video/webm">
+                        <source data-src="assets/video/campusconnect.mp4" type="video/mp4">
+                    </video>
+                </div>
+
+                <div class="carte-corps">
+                    <p class="carte-entete"><span>01 — SAÉ · Équipe de 4</span><span>2025-2026</span></p>
+                    <h3 class="carte-titre"><a href="pages/projets/campusconnect.html">CampusConnect</a></h3>
+                    <p class="carte-resume">
+                        Plateforme d'entraide entre étudiants pour s'échanger des cours.
+                        J'y ai développé l'authentification et la messagerie, en binôme.
                     </p>
-                </dd>
-            </div>
-        </dl>
+                    <ul class="carte-etiquettes">
+                        <li class="etiquette">PHP</li>
+                        <li class="etiquette">PostgreSQL</li>
+                        <li class="etiquette">HTML / CSS</li>
+                    </ul>
+                </div>
+            </article>
+
+            <!-- ---- 02 — Zarza-Ski ---- -->
+            <article class="carte-projet reveler" data-tech="web php sql">
+                <div class="carte-media" data-video>
+                    <img src="assets/img/projets/zarza-ski.webp"
+                         alt="Page d'accueil de Zarza-Ski présentant les formules et les tarifs réduits"
+                         width="1200" height="600" loading="lazy" decoding="async">
+                    <video muted loop playsinline preload="none" aria-hidden="true">
+                        <source data-src="assets/video/zarza-ski.webm" type="video/webm">
+                        <source data-src="assets/video/zarza-ski.mp4" type="video/mp4">
+                    </video>
+                    <span class="attente carte-attente">Vidéo à venir</span>
+                    <span class="carte-survol">Voir le projet</span>
+                </div>
+
+                <div class="carte-corps">
+                    <p class="carte-entete"><span>02 — SAÉ 2-04 · Seul</span><span>2025-2026</span></p>
+                    <h3 class="carte-titre"><a href="pages/projets/zarza-ski.html">Zarza-Ski</a></h3>
+                    <p class="carte-resume">
+                        Gestion des forfaits et des réservations d'une station de ski, du schéma
+                        relationnel jusqu'à la mise en production.
+                    </p>
+                    <ul class="carte-etiquettes">
+                        <li class="etiquette">PHP</li>
+                        <li class="etiquette">PostgreSQL</li>
+                        <li class="etiquette">SQL</li>
+                    </ul>
+                </div>
+            </article>
+
+            <!-- ---- 03 — Wall Is You ---- -->
+            <article class="carte-projet reveler" data-tech="python">
+                <div class="carte-media" data-video>
+                    <img src="assets/img/projets/wall-is-you.webp"
+                         alt="Grille de jeu du donjon Wall Is You avec ses salles pivotables"
+                         width="1194" height="748" loading="lazy" decoding="async">
+                    <video muted loop playsinline preload="none" aria-hidden="true">
+                        <source data-src="assets/video/wall-is-you.webm" type="video/webm">
+                        <source data-src="assets/video/wall-is-you.mp4" type="video/mp4">
+                    </video>
+                    <span class="attente carte-attente">Vidéo à venir</span>
+                    <span class="carte-survol">Voir le projet</span>
+                </div>
+
+                <div class="carte-corps">
+                    <p class="carte-entete"><span>03 — SAÉ · Binôme</span><span>2025-2026</span></p>
+                    <h3 class="carte-titre"><a href="pages/projets/wall-is-you.html">Wall Is You</a></h3>
+                    <p class="carte-resume">
+                        Jeu de donjon où le joueur est le décor et l'aventurier se déplace seul.
+                        Moteur de jeu, pathfinding en parcours de graphe, interface fltk.
+                    </p>
+                    <ul class="carte-etiquettes">
+                        <li class="etiquette">Python</li>
+                        <li class="etiquette">fltk</li>
+                        <li class="etiquette">Algorithmes</li>
+                    </ul>
+                </div>
+            </article>
+
+            <!-- ---- 04 — Conseil des Schtroumpfs ---- -->
+            <article class="carte-projet reveler" data-tech="java">
+                <div class="carte-media" data-video>
+                    <img src="assets/img/projets/conseil-schtroumpfs.webp"
+                         alt="Écran de gestion des ressources du jeu Conseil des Schtroumpfs"
+                         width="1021" height="707" loading="lazy" decoding="async">
+                    <video muted loop playsinline preload="none" aria-hidden="true">
+                        <source data-src="assets/video/conseil-schtroumpfs.webm" type="video/webm">
+                        <source data-src="assets/video/conseil-schtroumpfs.mp4" type="video/mp4">
+                    </video>
+                    <span class="attente carte-attente">Vidéo à venir</span>
+                    <span class="carte-survol">Voir le projet</span>
+                </div>
+
+                <div class="carte-corps">
+                    <p class="carte-entete"><span>04 — SAÉ POO</span><span>2025-2026</span></p>
+                    <h3 class="carte-titre"><a href="pages/projets/conseil-schtroumpfs.html">Conseil des Schtroumpfs</a></h3>
+                    <p class="carte-resume">
+                        Jeu de gestion sur douze mois, en Java 25 et architecture MVC stricte.
+                        Sept ressources, des événements aléatoires et un système de crises.
+                    </p>
+                    <ul class="carte-etiquettes">
+                        <li class="etiquette">Java 25</li>
+                        <li class="etiquette">MVC</li>
+                        <li class="etiquette">POO</li>
+                    </ul>
+                </div>
+            </article>
+
+            <!-- ---- 05 — Le Mont Saint-Michel ---- -->
+            <article class="carte-projet reveler" data-tech="web">
+                <div class="carte-media" data-video>
+                    <img src="assets/img/projets/mont-saint-michel.webp"
+                         alt="Page d'accueil du site de médiation culturelle sur le Mont Saint-Michel"
+                         width="1200" height="576" loading="lazy" decoding="async">
+                    <video muted loop playsinline preload="none" aria-hidden="true">
+                        <source data-src="assets/video/mont-saint-michel.webm" type="video/webm">
+                        <source data-src="assets/video/mont-saint-michel.mp4" type="video/mp4">
+                    </video>
+                    <span class="attente carte-attente">Vidéo à venir</span>
+                    <span class="carte-survol">Voir le projet</span>
+                </div>
+
+                <div class="carte-corps">
+                    <p class="carte-entete"><span>05 — Universitaire · Équipe de 6</span><span>2024-2025</span></p>
+                    <h3 class="carte-titre"><a href="pages/projets/mont-saint-michel.html">Le Mont Saint-Michel</a></h3>
+                    <p class="carte-resume">
+                        Site de médiation culturelle sur le site UNESCO, en HTML, CSS et
+                        JavaScript. Projet collaboratif en équipe de six.
+                    </p>
+                    <ul class="carte-etiquettes">
+                        <li class="etiquette">HTML</li>
+                        <li class="etiquette">CSS</li>
+                        <li class="etiquette">JavaScript</li>
+                    </ul>
+                </div>
+            </article>
+
+            <!-- ---- 06 — Exploration algorithmique ---- -->
+            <article class="carte-projet reveler" data-tech="python">
+                <!-- TODO Hugo : capture à déposer en
+                     assets/img/projets/exploration-algorithmique.webp -->
+                <div class="carte-media carte-media--vide" data-video>
+                    <div class="carte-vide-texte">
+                        <span class="attente">Capture et vidéo à venir</span>
+                        <span>assets/img/projets/exploration-algorithmique.webp</span>
+                    </div>
+                    <video muted loop playsinline preload="none" aria-hidden="true">
+                        <source data-src="assets/video/exploration-algorithmique.webm" type="video/webm">
+                        <source data-src="assets/video/exploration-algorithmique.mp4" type="video/mp4">
+                    </video>
+                </div>
+
+                <div class="carte-corps">
+                    <p class="carte-entete"><span>06 — SAÉ 2-02</span><span>2024-2025</span></p>
+                    <h3 class="carte-titre"><a href="pages/projets/exploration-algorithmique.html">Exploration algorithmique</a></h3>
+                    <p class="carte-resume">
+                        Théorie des automates et des langages formels en Python : déterminisation,
+                        complémentation, automate produit, minimisation par l'algorithme de Moore.
+                    </p>
+                    <ul class="carte-etiquettes">
+                        <li class="etiquette">Python</li>
+                        <li class="etiquette">Automates</li>
+                        <li class="etiquette">Graphes</li>
+                    </ul>
+                </div>
+            </article>
+
+            <!-- ---- 07 — Serveur DHCP ---- -->
+            <article class="carte-projet reveler" data-tech="reseau">
+                <!-- TODO Hugo : capture Wireshark à déposer en
+                     assets/img/projets/serveur-dhcp.webp -->
+                <div class="carte-media carte-media--vide" data-video>
+                    <div class="carte-vide-texte">
+                        <span class="attente">Capture et vidéo à venir</span>
+                        <span>assets/img/projets/serveur-dhcp.webp</span>
+                    </div>
+                    <video muted loop playsinline preload="none" aria-hidden="true">
+                        <source data-src="assets/video/serveur-dhcp.webm" type="video/webm">
+                        <source data-src="assets/video/serveur-dhcp.mp4" type="video/mp4">
+                    </video>
+                </div>
+
+                <div class="carte-corps">
+                    <p class="carte-entete"><span>07 — SAÉ Réseaux</span><span>2024-2025</span></p>
+                    <h3 class="carte-titre"><a href="pages/projets/serveur-dhcp.html">Serveur DHCP</a></h3>
+                    <p class="carte-resume">
+                        Réseau virtuel de cinq machines sous Netkit-ng, serveur DHCP configuré à
+                        la main et analyse des quatre trames de l'attribution d'adresse.
+                    </p>
+                    <ul class="carte-etiquettes">
+                        <li class="etiquette">Linux</li>
+                        <li class="etiquette">Netkit-ng</li>
+                        <li class="etiquette">Wireshark</li>
+                    </ul>
+                </div>
+            </article>
+
+        </div>
     </section>
 
     <!-- ========================================================
-         06 — CONTACT
+         BANDEAU DÉFILANT — second passage, en sens inverse
          ======================================================== -->
-    <section id="contact" class="section-large">
-        <h2 class="section-titre">
-            <span class="numero">06</span>
-            <span>Contact</span>
-        </h2>
+    <div class="bandeau bandeau--inverse" aria-hidden="true">
+        <div class="bandeau-ruban">
+            <span class="bandeau-mot">MVC</span>
+            <span class="bandeau-mot">POO</span>
+            <span class="bandeau-mot">Graphes</span>
+            <span class="bandeau-mot">Wireshark</span>
+            <span class="bandeau-mot">Netkit-ng</span>
+            <span class="bandeau-mot">Modélisation</span>
+        </div>
+        <div class="bandeau-ruban">
+            <span class="bandeau-mot">MVC</span>
+            <span class="bandeau-mot">POO</span>
+            <span class="bandeau-mot">Graphes</span>
+            <span class="bandeau-mot">Wireshark</span>
+            <span class="bandeau-mot">Netkit-ng</span>
+            <span class="bandeau-mot">Modélisation</span>
+        </div>
+    </div>
 
-        <div class="duo">
-            <p class="enonce a-reveler">
-                Une question sur un <em>projet</em> ?
-            </p>
+    <!-- ========================================================
+         4 — COMPÉTENCES
+         ========================================================
+         Un accordéon plutôt qu'une grille de barres de
+         pourcentage : une barre à 70 % ne veut rien dire, et
+         personne ne sait ce que serait 100 %.
+         ======================================================== -->
+    <section class="section coque" id="competences" tabindex="-1" aria-labelledby="titre-competences">
 
-            <div>
-                <div class="liens-contact">
-                    <a class="lien-contact" href="mailto:challayehugo.pro@gmail.com">
-                        <span>challayehugo.pro@gmail.com</span>
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
-                    </a>
+        <div class="section-tete">
+            <p class="section-etiquette"><span>03 — Compétences</span></p>
+            <h2 class="section-titre section-titre--large" id="titre-competences" data-titre-anime>Ce que je sais faire, et avec quoi</h2>
+        </div>
 
-                    <!-- Le JavaScript écrit l'adresse dans le
-                         presse-papier. Masqué si l'API n'existe pas. -->
-                    <button type="button" class="lien-contact copier-email" data-email="challayehugo.pro@gmail.com">
-                        <span class="libelle-copie">Copier l'adresse</span>
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+        <div class="accordeon reveler">
+
+            <div class="accordeon-ligne">
+                <h3>
+                    <button type="button" class="accordeon-bouton" id="comp-1-bouton" aria-expanded="false" aria-controls="comp-1">
+                        <span class="accordeon-numero">01</span>
+                        Langages
+                        <span class="accordeon-signe" aria-hidden="true"></span>
                     </button>
-
-                    <a class="lien-contact" href="https://github.com/hugoolasticot" target="_blank" rel="noopener">
-                        <span>GitHub · hugoolasticot</span>
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
-                    </a>
-
-                    <a class="lien-contact" href="https://www.linkedin.com/in/hugo-challaye-ab300a339/" target="_blank" rel="noopener">
-                        <span>LinkedIn · Hugo Challaye</span>
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
-                    </a>
+                </h3>
+                <div class="accordeon-panneau" id="comp-1" role="region" aria-labelledby="comp-1-bouton">
+                    <div class="accordeon-contenu">
+                        <ul class="accordeon-liste">
+                            <li>PHP</li>
+                            <li>Python</li>
+                            <li>Java (dont JavaFX)</li>
+                            <li>JavaScript</li>
+                            <li>SQL</li>
+                            <li>HTML / CSS</li>
+                            <li>C</li>
+                        </ul>
+                    </div>
                 </div>
             </div>
+
+            <div class="accordeon-ligne">
+                <h3>
+                    <button type="button" class="accordeon-bouton" id="comp-2-bouton" aria-expanded="false" aria-controls="comp-2">
+                        <span class="accordeon-numero">02</span>
+                        Bases de données
+                        <span class="accordeon-signe" aria-hidden="true"></span>
+                    </button>
+                </h3>
+                <div class="accordeon-panneau" id="comp-2" role="region" aria-labelledby="comp-2-bouton">
+                    <div class="accordeon-contenu">
+                        <ul class="accordeon-liste">
+                            <li>PostgreSQL</li>
+                            <li>MySQL</li>
+                            <li>Modélisation relationnelle</li>
+                            <li>Requêtes et jointures</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordeon-ligne">
+                <h3>
+                    <button type="button" class="accordeon-bouton" id="comp-3-bouton" aria-expanded="false" aria-controls="comp-3">
+                        <span class="accordeon-numero">03</span>
+                        Systèmes et réseaux
+                        <span class="accordeon-signe" aria-hidden="true"></span>
+                    </button>
+                </h3>
+                <div class="accordeon-panneau" id="comp-3" role="region" aria-labelledby="comp-3-bouton">
+                    <div class="accordeon-contenu">
+                        <ul class="accordeon-liste">
+                            <li>Linux</li>
+                            <li>Netkit-ng</li>
+                            <li>Wireshark</li>
+                            <li>DHCP, adressage IPv4</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordeon-ligne">
+                <h3>
+                    <button type="button" class="accordeon-bouton" id="comp-4-bouton" aria-expanded="false" aria-controls="comp-4">
+                        <span class="accordeon-numero">04</span>
+                        Méthodes
+                        <span class="accordeon-signe" aria-hidden="true"></span>
+                    </button>
+                </h3>
+                <div class="accordeon-panneau" id="comp-4" role="region" aria-labelledby="comp-4-bouton">
+                    <div class="accordeon-contenu">
+                        <ul class="accordeon-liste">
+                            <li>Programmation orientée objet</li>
+                            <li>Architecture MVC</li>
+                            <li>Algorithmique et graphes</li>
+                            <li>Travail en équipe et en binôme</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordeon-ligne">
+                <h3>
+                    <button type="button" class="accordeon-bouton" id="comp-5-bouton" aria-expanded="false" aria-controls="comp-5">
+                        <span class="accordeon-numero">05</span>
+                        Outils
+                        <span class="accordeon-signe" aria-hidden="true"></span>
+                    </button>
+                </h3>
+                <div class="accordeon-panneau" id="comp-5" role="region" aria-labelledby="comp-5-bouton">
+                    <div class="accordeon-contenu">
+                        <ul class="accordeon-liste">
+                            <li>Git / GitHub</li>
+                            <li>VS Code</li>
+                            <li>Eclipse</li>
+                            <li>Suite Office</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordeon-ligne">
+                <h3>
+                    <button type="button" class="accordeon-bouton" id="comp-6-bouton" aria-expanded="false" aria-controls="comp-6">
+                        <span class="accordeon-numero">06</span>
+                        Langues
+                        <span class="accordeon-signe" aria-hidden="true"></span>
+                    </button>
+                </h3>
+                <div class="accordeon-panneau" id="comp-6" role="region" aria-labelledby="comp-6-bouton">
+                    <div class="accordeon-contenu">
+                        <ul class="accordeon-liste">
+                            <li>Français (langue maternelle)</li>
+                            <li>Anglais (B1)</li>
+                            <li>Espagnol (A2)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ========================================================
+         5 — PARCOURS
+         ========================================================
+         Le titre reste collé à gauche pendant que les entrées
+         défilent : position: sticky, aucun JavaScript.
+         ======================================================== -->
+    <section class="section coque" id="parcours" tabindex="-1" aria-labelledby="titre-parcours">
+
+        <div class="parcours-corps">
+
+            <div class="parcours-colle">
+                <div class="section-tete">
+                    <p class="section-etiquette"><span>04 — Parcours</span></p>
+                    <h2 class="section-titre" id="titre-parcours" data-titre-anime>Formation et expériences</h2>
+                </div>
+            </div>
+
+            <ol class="frise">
+
+                <li class="frise-entree reveler">
+                    <span class="frise-numero" aria-hidden="true">01</span>
+                    <div class="frise-corps">
+                        <p class="frise-dates">2024 — 2027</p>
+                        <h3 class="frise-titre">BUT Informatique</h3>
+                        <p class="frise-lieu">IUT Gustave Eiffel, Champs-sur-Marne</p>
+                        <p class="frise-texte">
+                            Spécialité Réalisation d'applications. Développement web et logiciel,
+                            bases de données, algorithmique, réseaux et systèmes. Chaque semestre
+                            s'articule autour de projets longs, les SAÉ, menés seul ou en équipe.
+                        </p>
+                    </div>
+                </li>
+
+                <li class="frise-entree reveler" data-retard="0.08">
+                    <span class="frise-numero" aria-hidden="true">02</span>
+                    <div class="frise-corps">
+                        <p class="frise-dates">2024</p>
+                        <h3 class="frise-titre">Baccalauréat</h3>
+                        <!-- TODO Hugo : établissement, ville, série et spécialités. -->
+                        <p class="frise-lieu"><span class="attente">À compléter</span></p>
+                        <p class="frise-texte">Établissement, série et spécialités à renseigner.</p>
+                    </div>
+                </li>
+
+                <li class="frise-entree reveler" data-retard="0.16">
+                    <span class="frise-numero" aria-hidden="true">03</span>
+                    <div class="frise-corps">
+                        <p class="frise-dates">Expériences</p>
+                        <!-- TODO Hugo : stages, emplois saisonniers, projets hors cursus.
+                             Si rien à y mettre, supprimer l'entrée entière : une ligne
+                             vide en ligne est pire que pas de ligne du tout. -->
+                        <h3 class="frise-titre"><span class="attente">À compléter</span></h3>
+                        <p class="frise-texte">
+                            Stages, emplois saisonniers ou projets menés en dehors des cours.
+                        </p>
+                    </div>
+                </li>
+
+            </ol>
+        </div>
+    </section>
+
+    <!-- ========================================================
+         6 — CONTACT
+         ========================================================
+         L'adresse et les liens sont écrits en clair dans la page :
+         la modale est un raccourci, pas le seul chemin. Sans
+         JavaScript, tout reste atteignable ici.
+         ======================================================== -->
+    <section class="section coque" id="contact" tabindex="-1" aria-labelledby="titre-contact">
+        <div class="panneau-contact reveler" data-reveler="echelle">
+
+            <p class="section-etiquette"><span>05 — Contact</span></p>
+
+            <h2 class="panneau-titre" id="titre-contact" data-titre-anime>Une question sur un projet ?</h2>
+
+            <div class="email-ligne">
+                <a class="email-adresse" href="mailto:challayehugo.pro@gmail.com">challayehugo.pro@gmail.com</a>
+
+                <button type="button" class="bouton bouton--contour"
+                        data-copie="challayehugo.pro@gmail.com" data-retour="copie-retour">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    Copier l'adresse
+                </button>
+
+                <!-- Le retour de la copie est annoncé aux lecteurs
+                     d'écran autant qu'affiché à l'écran. -->
+                <span class="copie-retour" id="copie-retour" role="status" aria-live="polite"></span>
+            </div>
+
+            <div class="panneau-actions">
+                <a class="bouton bouton--clair" href="https://github.com/hugoolasticot" rel="noopener">
+                    GitHub
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+                </a>
+                <a class="bouton bouton--contour" href="https://www.linkedin.com/in/hugo-challaye" rel="noopener">
+                    LinkedIn
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+                </a>
+            </div>
+
         </div>
     </section>
 
 </main>
 
-<footer class="pied">
+<footer class="pied coque">
     <span>© 2026 Hugo Challaye</span>
-    <span>Écrit à la main : HTML, CSS, JavaScript, Three.js</span>
+    <nav class="pied-liens" aria-label="Liens externes">
+        <a href="https://github.com/hugoolasticot" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/hugo-challaye" rel="noopener">LinkedIn</a>
+        <a href="mailto:challayehugo.pro@gmail.com">E-mail</a>
+    </nav>
+    <span>Écrit à la main : HTML, CSS, JavaScript</span>
 </footer>
+
+<!-- ============================================================
+     MODALE DE CONTACT
+     ============================================================
+     <dialog> natif : le piégeage du focus, la fermeture par
+     Échap, l'inertie de l'arrière-plan et le rôle ARIA sont
+     fournis par le navigateur.
+
+     Aucun formulaire : le site n'envoie aucune donnée nulle part.
+     ============================================================ -->
+<dialog class="modale" aria-labelledby="modale-titre">
+    <div class="modale-corps">
+
+        <div class="modale-entete">
+            <h2 class="modale-titre" id="modale-titre">Me contacter</h2>
+            <button type="button" class="modale-fermer" data-ferme-modale aria-label="Fermer">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+        </div>
+
+        <p class="modale-texte">
+            Le plus simple reste l'e-mail. Je réponds aux questions sur un projet,
+            son code ou la façon dont il a été construit.
+        </p>
+
+        <div class="modale-liens">
+            <a class="modale-lien" href="mailto:challayehugo.pro@gmail.com">
+                <span>challayehugo.pro@gmail.com</span>
+                <span>E-mail</span>
+            </a>
+            <a class="modale-lien" href="https://github.com/hugoolasticot" rel="noopener">
+                <span>hugoolasticot</span>
+                <span>GitHub</span>
+            </a>
+            <a class="modale-lien" href="https://www.linkedin.com/in/hugo-challaye" rel="noopener">
+                <span>Hugo Challaye</span>
+                <span>LinkedIn</span>
+            </a>
+        </div>
+
+    </div>
+</dialog>
 
 <button type="button" class="vers-haut" aria-label="Revenir en haut de la page">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
 </button>
 
-<!-- interface.js d'abord, et sans type="module" : c'est lui qui
-     porte tout ce qui est nécessaire à l'usage du site. Il ne
-     dépend d'aucun CDN et se charge même si les modules ES ne
-     sont pas gérés.
+<!-- ============================================================
+     LIBRAIRIES
+     ============================================================
+     Versions figées, jamais `latest` : une mise à jour amont ne
+     peut pas casser le site sans qu'on le décide.
 
-     scroll.js n'apporte que le décor — défilement inertiel et
-     objet 3D. Un module ES est automatiquement différé, et son
-     échec n'empêche rien. -->
-<script src="assets/js/interface.js" defer></script>
-<script src="assets/js/scroll.js" type="module"></script>
+     `integrity` est l'empreinte du fichier attendu. Si le CDN
+     servait un contenu différent, le navigateur refuserait de
+     l'exécuter. `crossorigin` est obligatoire pour que cette
+     vérification puisse avoir lieu.
+
+     `defer` : les scripts se chargent en parallèle de l'analyse
+     du document et s'exécutent dans l'ordre d'écriture, une fois
+     le HTML complet. Rien ne bloque l'affichage.
+     ============================================================ -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/gsap.min.js"
+        integrity="sha512-VMHB/Dy1/3d+djJPdMhxbplbZgbfPNHy+yWCxB1MSrwUEcNE+gnviL/DwlGsh9wwobnRTiQc6ChK2ZoJamshXA=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/ScrollTrigger.min.js"
+        integrity="sha512-D5qw2l97FMLBYpI6cEo6DrCnswh1uRJUPWZnFz31dip5SubdDrsNB/crWM38QEvZbRDobtyvxFRPx9o0ksViMg=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.min.js"
+        integrity="sha384-z+kih++H4MusvnV4RVSUxpzFn/GVoeNl+dnM4RUkmy8lIBvvB4E1q9sINYhS9Bcj"
+        crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
+
+<!-- lenis.js doit précéder scroll.js : ScrollTrigger a besoin de
+     savoir qui pilote le défilement avant de poser ses repères. -->
+<script src="assets/js/lenis.js" defer></script>
+<script src="assets/js/scroll.js" defer></script>
+<script src="assets/js/navigation.js" defer></script>
+<script src="assets/js/projets.js" defer></script>
+<script src="assets/js/interactions.js" defer></script>
 
 </body>
 </html>

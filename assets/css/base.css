@@ -1,32 +1,48 @@
 /* ============================================================
-   BASE
+   FONDATIONS
    ============================================================
-   Remise à plat des styles du navigateur, typographie de fond,
-   et les règles d'accessibilité qui s'appliquent à tout le site.
-   Aucun composant ici.
+   Remise à zéro, polices, réglages du document, styles par
+   défaut des éléments HTML, accessibilité.
+
+   Rien de spécifique à une page ici : tout ce qui est écrit dans
+   ce fichier s'applique partout.
    ============================================================ */
 
-/* ------------------------------------------------------------
-   La police de texte est servie par le site lui-même. Un seul
-   fichier variable couvre toutes les graisses de 100 à 900, là
-   où il aurait fallu quatre fichiers statiques.
+/* ============================================================
+   POLICES
+   ============================================================
+   Les deux sont auto-hébergées, au format woff2 variable, en
+   sous-ensemble latin (U+0000-00FF, qui couvre tous les
+   accents du français, y compris le œ).
 
-   font-display: swap — le texte s'affiche immédiatement dans la
-   police de repli, puis bascule sur Inter une fois chargée. Le
-   visiteur lit pendant le chargement au lieu d'attendre devant
-   une page blanche.
-   ------------------------------------------------------------ */
+   Une seule requête par famille au lieu d'une feuille de style
+   distante suivie du fichier de police : deux allers-retours
+   économisés sur le chemin critique, et aucune dépendance à un
+   service tiers.
+
+   font-display: swap — le texte s'affiche tout de suite dans la
+   police de repli, puis bascule. Mieux vaut un bref changement
+   de police qu'un écran vide. */
 @font-face {
-    font-family: 'Inter';
-    src: url('../fonts/inter-latin-variable.woff2') format('woff2-variations');
+    font-family: 'Archivo';
+    src: url('../fonts/archivo-latin-variable.woff2') format('woff2-variations');
     font-weight: 100 900;
+    font-stretch: 62% 125%;
     font-style: normal;
     font-display: swap;
 }
 
-/* ------------------------------------------------------------
-   REMISE À PLAT
-   ------------------------------------------------------------ */
+@font-face {
+    font-family: 'Space Grotesk';
+    src: url('../fonts/space-grotesk-latin-variable.woff2') format('woff2-variations');
+    font-weight: 300 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* ============================================================
+   REMISE À ZÉRO
+   ============================================================ */
 *,
 *::before,
 *::after {
@@ -39,15 +55,36 @@
 }
 
 html {
-    /* Le défilement fluide natif sert de repli quand Lenis n'est
-       pas actif (JavaScript coupé, ou mouvement réduit demandé).
-       Lenis, lui, prend la main en JavaScript. */
+    /* Le défilement amorti est pris en charge par Lenis en
+       JavaScript. Mais si le JS ne se charge pas, les ancres
+       doivent quand même glisser plutôt que sauter. */
     scroll-behavior: smooth;
 
-    /* Les ancres ne doivent pas se coller sous l'en-tête fixe. */
-    scroll-padding-top: var(--e9);
-
+    /* Les ancres ne doivent pas se caler sous la barre de
+       navigation flottante. */
+    scroll-padding-top: 120px;
     -webkit-text-size-adjust: 100%;
+}
+
+/* Quand Lenis prend la main, il gère lui-même le défilement :
+   laisser `scroll-behavior: smooth` en plus provoque un conflit
+   (deux amortissements qui se combattent). La classe est posée
+   par lenis.js. */
+html.lenis,
+html.lenis body {
+    height: auto;
+}
+
+html.lenis {
+    scroll-behavior: auto;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+    overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+    overflow: hidden;
 }
 
 body {
@@ -58,175 +95,142 @@ body {
     line-height: var(--i-base);
     font-weight: var(--g-normal);
 
+    /* Le crénage et les ligatures standard sont activés : sur de
+       grands titres, la différence se voit. */
+    font-kerning: normal;
+    text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
 
-    /* Aucune page ne doit pouvoir défiler horizontalement : la
-       scène 3D déborde volontairement du cadre.
-
-       `clip` plutôt que `hidden` : `hidden` transforme le <body> en
-       conteneur de défilement, ce qui peut rogner les éléments en
-       position fixe ou collante posés à l'intérieur. `clip` coupe
-       le débordement sans rien créer de tel. `hidden` reste en
-       repli pour les navigateurs qui ne connaissent pas `clip`. */
+    /* Aucune section ne doit pouvoir pousser la page vers la
+       droite : un bandeau défilant déborde volontiers. */
     overflow-x: hidden;
-    overflow-x: clip;
 
-    /* Pas de transition sur le fond ni sur la couleur du texte.
-       Les deux sont alimentés par des variables qui changent au
-       basculement de thème, et une transition dont la valeur de
-       départ est elle-même redéfinie en cours de route peut rester
-       bloquée : en enchaînant plusieurs basculements rapprochés, la
-       page se retrouvait annoncée en thème clair avec un fond resté
-       sombre, donc texte sombre sur fond sombre.
-
-       Le reste du site change de couleur instantanément de toute
-       façon : faire fondre le seul fond était autant un défaut de
-       cohérence qu'un risque. */
+    transition: background-color var(--d-base) var(--courbe),
+                color var(--d-base) var(--courbe);
 }
 
-img,
-picture,
-svg,
-canvas {
-    display: block;
-    max-width: 100%;
-}
-
-img {
-    height: auto;
-}
-
-button,
-input,
-textarea,
-select {
-    font: inherit;
-    color: inherit;
-}
-
-button {
-    background: none;
-    border: 0;
-    cursor: pointer;
-}
-
-ul,
-ol {
-    list-style: none;
-}
-
-a {
-    color: inherit;
-    text-decoration: none;
-}
-
-/* ------------------------------------------------------------
-   TYPOGRAPHIE
-   ------------------------------------------------------------ */
-h1, h2, h3, h4 {
+/* ============================================================
+   TITRES ET TEXTE
+   ============================================================ */
+h1, h2, h3, h4, h5, h6 {
     font-family: var(--titre);
-    font-weight: var(--g-normal);
+    font-weight: var(--g-semi);
     line-height: var(--i-titre);
     letter-spacing: var(--l-titre);
-
-    /* text-wrap: balance répartit les mots entre les lignes d'un
-       titre au lieu de laisser une ligne orpheline d'un seul mot.
-       Ignoré par les navigateurs qui ne le connaissent pas. */
+    font-variation-settings: 'wdth' var(--large-titre);
     text-wrap: balance;
 }
 
-h1 { font-size: var(--t-h2); }
-h2 { font-size: var(--t-h2); }
-h3 {
-    font-size: var(--t-h3);
-    line-height: var(--i-serre);
-}
-
 p {
-    text-wrap: pretty;   /* évite les lignes veuves en fin de paragraphe */
+    text-wrap: pretty;
 }
 
-strong {
+/* Les listes gardent leurs puces dans le corps des fiches
+   projet, mais pas dans les blocs d'interface. */
+ul, ol {
+    list-style: none;
+}
+
+strong, b {
     font-weight: var(--g-semi);
-    color: var(--encre);
 }
 
-em {
-    font-style: italic;
-}
-
-code {
+code, kbd, samp {
     font-family: ui-monospace, 'SFMono-Regular', 'Cascadia Mono', Menlo, monospace;
-    font-size: 0.88em;
+    font-size: 0.92em;
     background: var(--surface);
     border: 1px solid var(--trait);
     border-radius: var(--r-petit);
     padding: 0.1em 0.38em;
 }
 
-/* Les labels techniques : numéro de section, étiquettes, méta.
-   Capitales espacées et chiffres à chasse fixe, pour que les
-   nombres s'alignent verticalement d'une ligne à l'autre. */
-.label {
-    font-family: var(--texte);
-    font-size: var(--t-micro);
-    font-weight: var(--g-semi);
-    letter-spacing: var(--l-label);
-    text-transform: uppercase;
-    font-variant-numeric: tabular-nums;
-    color: var(--encre-3);
+/* ============================================================
+   LIENS
+   ============================================================ */
+a {
+    color: inherit;
+    text-decoration: none;
 }
 
-/* ------------------------------------------------------------
-   SÉLECTION
-   ------------------------------------------------------------ */
-::selection {
-    background: var(--accent);
-    color: var(--sur-accent);
+/* Un lien dans un paragraphe reste souligné : c'est le seul
+   indice fiable pour qui ne distingue pas les couleurs. */
+.fiche-bloc p a,
+.fiche-bloc li a,
+.apropos-texte a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+    transition: color var(--d-vif) var(--courbe);
 }
 
-/* ------------------------------------------------------------
+.fiche-bloc p a:hover,
+.fiche-bloc li a:hover,
+.apropos-texte a:hover {
+    color: var(--accent-vif);
+}
+
+/* ============================================================
+   MÉDIAS ET CHAMPS
+   ============================================================ */
+img, video, svg, canvas {
+    display: block;
+    max-width: 100%;
+}
+
+img, video {
+    height: auto;
+}
+
+button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+/* ============================================================
    ACCESSIBILITÉ
-   ------------------------------------------------------------ */
+   ============================================================ */
 
-/* Premier élément focusable de chaque page. Invisible tant qu'on
-   ne l'a pas atteint au clavier ; il évite de retraverser toute
-   la navigation pour arriver au contenu. */
-.saut-contenu {
-    position: absolute;
-    top: var(--e4);
-    left: var(--e4);
-    z-index: 100;
-    padding: var(--e3) var(--e5);
-    background: var(--encre);
-    color: var(--fond);
-    border-radius: var(--r-moyen);
-    font-size: var(--t-petit);
-    font-weight: var(--g-semi);
-
-    /* Sorti de l'écran plutôt que display:none : un élément en
-       display:none n'est pas focusable du tout. */
-    transform: translateY(calc(-100% - var(--e5)));
-    transition: transform var(--d-vif) var(--courbe);
-}
-
-.saut-contenu:focus {
-    transform: translateY(0);
-}
-
-/* Anneau de focus unique pour tout le site. :focus-visible ne
-   se déclenche qu'à la navigation clavier, jamais au clic
-   souris — on garde donc le repère sans polluer l'usage à la
-   souris. */
+/* Le focus clavier doit toujours se voir. On n'enlève jamais
+   l'anneau par défaut sans en poser un meilleur à la place.
+   :focus-visible ne le montre qu'au clavier, pas à la souris. */
 :focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 3px;
     border-radius: var(--r-petit);
 }
 
-/* Texte réservé aux lecteurs d'écran : présent dans le document,
-   invisible à l'écran. */
+:focus:not(:focus-visible) {
+    outline: none;
+}
+
+/* Lien d'évitement : invisible jusqu'à ce qu'on l'atteigne au
+   clavier, où il devient la première chose à l'écran. */
+.saut-contenu {
+    position: fixed;
+    top: var(--e4);
+    left: var(--e4);
+    z-index: 200;
+    background: var(--accent);
+    color: var(--sur-accent);
+    padding: var(--e3) var(--e5);
+    border-radius: var(--r-rond);
+    font-size: var(--t-petit);
+    font-weight: var(--g-moyen);
+    transform: translateY(calc(-100% - var(--e8)));
+    transition: transform var(--d-vif) var(--courbe);
+}
+
+.saut-contenu:focus-visible {
+    transform: translateY(0);
+    outline-color: var(--encre);
+}
+
+/* Texte réservé aux lecteurs d'écran : hors de l'écran mais
+   toujours dans l'arbre d'accessibilité. */
 .lecteur-seul {
     position: absolute;
     width: 1px;
@@ -238,14 +242,22 @@ code {
     border: 0;
 }
 
-/* ------------------------------------------------------------
+::selection {
+    background: var(--accent);
+    color: var(--sur-accent);
+}
+
+/* ============================================================
    MOUVEMENT RÉDUIT
-   ------------------------------------------------------------
-   Quand le visiteur a demandé moins d'animations dans les
-   réglages de son système, on coupe tout : transitions,
-   animations, et défilement fluide. La scène 3D se fige de son
-   côté (voir scene-3d.js), le site reste entièrement utilisable.
-   ------------------------------------------------------------ */
+   ============================================================
+   Quand le système demande à limiter les animations, on coupe
+   tout : transitions, animations CSS, défilement amorti.
+
+   Les révélations au scroll sont neutralisées ici aussi (les
+   blocs sont rendus visibles d'emblée) pour le cas où le JS
+   n'aurait pas eu le temps de lire la préférence. Le JS fait la
+   même chose de son côté : les deux filets sont nécessaires,
+   l'un couvre l'absence de JS, l'autre couvre GSAP. */
 @media (prefers-reduced-motion: reduce) {
     html {
         scroll-behavior: auto;
@@ -260,28 +272,24 @@ code {
         scroll-behavior: auto !important;
     }
 
-    /* Les éléments révélés au scroll doivent rester visibles :
-       sans cette règle, couper la transition les laisserait
-       transparents pour toujours. */
-    .reveler {
+    .reveler,
+    .mot > span {
         opacity: 1 !important;
         transform: none !important;
     }
 }
 
-/* ------------------------------------------------------------
-   IMPRESSION
-   ------------------------------------------------------------ */
-@media print {
-    .scene-3d,
-    .entete,
-    .vers-haut,
-    .saut-contenu {
-        display: none !important;
-    }
+/* ============================================================
+   ÉTAT « JAVASCRIPT ACTIF »
+   ============================================================
+   La classe .js est posée par le script en ligne du <head>,
+   donc avant le premier affichage.
 
-    body {
-        background: #fff;
-        color: #000;
-    }
+   Tout ce qui dépend du JS pour être révélé doit être caché
+   SEULEMENT si .js est présent : sans JS, rien ne se cache et
+   la page reste entièrement lisible. C'est la règle de base de
+   l'amélioration progressive. */
+.js .reveler {
+    opacity: 0;
+    will-change: opacity, transform;
 }

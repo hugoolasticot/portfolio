@@ -1,496 +1,761 @@
 /* ============================================================
    MISE EN PAGE
    ============================================================
-   Structure générale : la scène 3D en fond fixe, l'en-tête, le
-   rythme des sections, la grille de contenu, le pied de page.
+   Le squelette : gouttières, rythme vertical, barre de
+   navigation, en-têtes de section, pied de page.
+
+   Les objets qui vivent à l'intérieur (cartes, accordéon,
+   frise, modale) sont dans composants.css.
    ============================================================ */
 
-/* ------------------------------------------------------------
-   LA SCÈNE 3D
-   ------------------------------------------------------------
-   Le canvas est fixé derrière toute la page et ne bouge jamais :
-   c'est le contenu qui défile devant lui. C'est ce qui donne
-   l'impression d'un objet unique qu'on observe sous des angles
-   différents, plutôt que d'une image qui accompagne le scroll.
-
-   pointer-events: none — sans cette ligne, le canvas capterait
-   tous les clics et le site deviendrait inutilisable.
-
-   aria-hidden est posé sur le canvas dans le HTML : l'objet est
-   décoratif, il n'a rien à annoncer à un lecteur d'écran.
-   ------------------------------------------------------------ */
-.scene-3d {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-
-    /* Le canvas apparaît en fondu une fois la première image
-       rendue (classe posée par scene-3d.js). Sans cela, on
-       verrait un rectangle vide pendant le chargement. */
-    opacity: 0;
-    transition: opacity 1.2s var(--courbe);
-}
-
-.scene-3d.est-prete {
-    opacity: 1;
-}
-
-.scene-3d canvas {
+/* ============================================================
+   LA COQUE
+   ============================================================
+   Une seule règle de gouttière pour tout le site. Toute section
+   qui a besoin d'être alignée sur la grille utilise .coque ;
+   celles qui débordent volontairement (le bandeau défilant) ne
+   la mettent pas. */
+.coque {
     width: 100%;
-    height: 100%;
+    max-width: var(--maxi);
+    margin-inline: auto;
+    padding-inline: var(--marge);
 }
 
-/* Tout le contenu passe devant la scène. */
-.entete,
-.contenu,
-.pied,
-.vers-haut {
+/* ============================================================
+   RYTHME VERTICAL
+   ============================================================
+   Une section = un bloc de respiration. Pas de marges
+   ponctuelles ailleurs : si un espacement paraît faux, c'est le
+   jeton qu'il faut corriger, pas une exception à ajouter. */
+.section {
     position: relative;
-    z-index: 1;
+    padding-block: var(--souffle);
 }
 
-/* ------------------------------------------------------------
-   EN-TÊTE
-   ------------------------------------------------------------
-   Fine, fixée, presque transparente. Elle ne doit jamais entrer
-   en concurrence avec l'objet 3D.
-   ------------------------------------------------------------ */
-.entete {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 20;
+/* La première section (l'accueil) n'a pas besoin de respiration
+   en haut : la barre flottante s'en charge. */
+.section:first-child {
+    padding-block-start: 0;
+}
 
+/* ============================================================
+   EN-TÊTE DE SECTION
+   ============================================================
+   Le motif repris sur toute la page : un numéro et un libellé
+   en petites capitales, un filet qui traverse, puis le titre en
+   très grand.
+
+   Le numéro est décoratif : la hiérarchie réelle est portée par
+   le <h2>, dont le titre visuel EST le texte. */
+.section-tete {
+    display: grid;
+    gap: var(--e5);
+    margin-block-end: var(--e9);
+}
+
+.section-etiquette {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--e5);
-    padding: var(--e5) clamp(var(--e5), 4vw, var(--e8));
-
-    /* Seuls le fond et le filet changent au défilement. Une version
-       antérieure réduisait aussi le padding : animer une marge
-       intérieure force le navigateur à refaire la mise en page, et
-       une barre qui change de hauteur sous le curseur fait sauter
-       tout le contenu. */
-    transition: background var(--d-base) var(--courbe),
-                border-color var(--d-base) var(--courbe);
-    border-bottom: 1px solid transparent;
+    gap: var(--e4);
+    font-size: var(--t-micro);
+    font-weight: var(--g-moyen);
+    letter-spacing: var(--l-label);
+    text-transform: uppercase;
+    color: var(--encre-3);
 }
 
-/* Dès qu'on quitte le haut de page, l'en-tête se densifie pour
-   rester lisible par-dessus le contenu qui passe dessous.
-   Le flou d'arrière-plan n'est appliqué que s'il est supporté :
-   sans @supports, les navigateurs qui l'ignorent afficheraient
-   un fond entièrement opaque. */
-.entete.est-detachee {
-    border-bottom-color: var(--trait);
-    background: var(--fond);
+/* Le filet qui prolonge le libellé jusqu'au bord de la grille.
+   flex: 1 lui fait prendre toute la place restante. */
+.section-etiquette::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--trait-fort);
 }
 
-@supports (backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px)) {
-    .entete.est-detachee {
-        background: color-mix(in srgb, var(--fond) 72%, transparent);
-        -webkit-backdrop-filter: blur(14px) saturate(1.4);
-        backdrop-filter: blur(14px) saturate(1.4);
+.section-titre {
+    font-size: var(--t-h2);
+    font-weight: var(--g-gras);
+    font-variation-settings: 'wdth' var(--large-titre);
+    letter-spacing: var(--l-geant);
+    line-height: var(--i-titre);
+    max-width: 18ch;
+}
+
+/* Variante : le titre peut courir plus large (sections dont le
+   titre est une phrase plutôt qu'un mot). */
+.section-titre--large {
+    max-width: 22ch;
+}
+
+/* ============================================================
+   BARRE DE NAVIGATION
+   ============================================================
+   Fine, flottante, persistante. Elle ne pousse jamais le
+   contenu : position fixed, et le hero compense par sa hauteur.
+
+   Le fond sombre vient de --bloc, qui s'inverse avec le thème.
+   La barre est donc toujours l'inverse du fond de page. */
+.barre {
+    position: fixed;
+    inset-block-start: var(--e4);
+    inset-inline: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: center;
+    padding-inline: var(--e4);
+    pointer-events: none;   /* seul le contenu de la pilule est cliquable */
+}
+
+.barre-pilule {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: var(--e2);
+    max-width: 100%;
+    padding: var(--e2) var(--e2) var(--e2) var(--e5);
+    background: var(--bloc);
+    color: var(--sur-bloc);
+    border-radius: var(--r-rond);
+    box-shadow: var(--ombre);
+
+    /* La barre se rétracte légèrement quand on descend : c'est
+       le détail vivant demandé, géré par navigation.js qui pose
+       .barre-pilule--compacte. */
+    transition: transform var(--d-base) var(--courbe),
+                box-shadow var(--d-base) var(--courbe),
+                background-color var(--d-base) var(--courbe);
+}
+
+.barre-pilule--compacte {
+    box-shadow: var(--ombre-haut);
+}
+
+.barre-marque {
+    display: flex;
+    align-items: baseline;
+    gap: var(--e2);
+    font-family: var(--titre);
+    font-weight: var(--g-gras);
+    font-size: var(--t-petit);
+    letter-spacing: var(--l-titre);
+    font-variation-settings: 'wdth' 100;
+    white-space: nowrap;
+}
+
+/* Les liens d'ancre. Le fond actif est une pilule qui se pose
+   derrière le lien de la section en cours. */
+.barre-liens {
+    display: flex;
+    align-items: center;
+    gap: var(--e1);
+    margin-inline-start: var(--e4);
+}
+
+.barre-liens a {
+    position: relative;
+    display: block;
+    padding: var(--e2) var(--e4);
+    border-radius: var(--r-rond);
+    font-size: var(--t-petit);
+    color: var(--sur-bloc-2);
+    white-space: nowrap;
+    transition: color var(--d-vif) var(--courbe),
+                background-color var(--d-vif) var(--courbe);
+}
+
+.barre-liens a:hover {
+    color: var(--sur-bloc);
+    background: rgba(255, 255, 255, 0.07);
+}
+
+:root[data-theme="dark"] .barre-liens a:hover {
+    background: rgba(0, 0, 0, 0.07);
+}
+
+/* aria-current="true" est posé par scroll.js sur le lien de la
+   section visible. L'état actif n'est donc pas une classe
+   décorative : il est lisible par un lecteur d'écran. */
+.barre-liens a[aria-current="true"] {
+    color: var(--sur-bloc);
+    background: rgba(255, 255, 255, 0.12);
+}
+
+:root[data-theme="dark"] .barre-liens a[aria-current="true"] {
+    background: rgba(0, 0, 0, 0.1);
+}
+
+/* Le petit groupe de droite : horloge, thème, contact. */
+.barre-outils {
+    display: flex;
+    align-items: center;
+    gap: var(--e2);
+    margin-inline-start: auto;
+    padding-inline-start: var(--e4);
+}
+
+/* Horloge locale. Les chiffres sont tabulaires : sans cela, la
+   largeur change à chaque seconde et la barre tremble. */
+.barre-horloge {
+    display: flex;
+    align-items: center;
+    gap: var(--e2);
+    font-size: var(--t-micro);
+    letter-spacing: 0.08em;
+    color: var(--sur-bloc-2);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.barre-horloge::before {
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    /* Le point qui bat : le seul mouvement permanent du site. */
+    animation: pouls 2.6s var(--courbe) infinite;
+}
+
+@keyframes pouls {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.25; }
+}
+
+/* ============================================================
+   BARRE DE PROGRESSION DU SCROLL
+   ============================================================
+   Un filet d'accent collé en haut de l'écran. Sa largeur est
+   pilotée par --avancement, une variable que scroll.js met à
+   jour (0 → 1).
+
+   scaleX est une transformation : elle se compose sur le GPU et
+   ne déclenche aucun recalcul de mise en page. Animer `width`
+   ferait exactement l'inverse. */
+.progression {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline: 0;
+    z-index: 110;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(var(--avancement, 0));
+    transform-origin: 0 50%;
+    pointer-events: none;
+}
+
+/* ============================================================
+   MENU MOBILE
+   ============================================================
+   Sous 940 px, les liens sortent de la pilule et vont dans un
+   panneau déroulant. */
+/* Le sélecteur est descendant volontairement : `.bouton-icone`,
+   défini dans composants.css qui se charge après, porte un
+   `display: inline-flex` de même spécificité. Sans ce poids
+   supplémentaire, c'est lui qui gagne et le burger reste visible
+   sur grand écran. */
+.barre-pilule .barre-burger {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    color: var(--sur-bloc);
+    transition: background-color var(--d-vif) var(--courbe);
+}
+
+.barre-burger:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+@media (max-width: 940px) {
+    .barre-pilule {
+        padding-inline: var(--e4) var(--e2);
+    }
+
+    .barre-pilule .barre-burger {
+        display: inline-flex;
+    }
+
+    .barre-horloge {
+        display: none;
+    }
+
+    /* Le panneau se déplie sous la pilule. Il est caché par
+       `hidden` côté HTML, que navigation.js retire : sans JS,
+       les liens d'ancre restent atteignables parce que le
+       panneau n'est jamais caché quand .js est absent. */
+    .barre-liens {
+        position: absolute;
+        inset-block-start: calc(100% + var(--e2));
+        inset-inline: 0;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        margin: 0;
+        padding: var(--e3);
+        background: var(--bloc);
+        border-radius: var(--r-grand);
+        box-shadow: var(--ombre-haut);
+    }
+
+    .barre-liens a {
+        padding: var(--e4);
+        font-size: var(--t-base);
+    }
+
+    .js .barre-liens[hidden] {
+        display: none;
     }
 }
 
-.entete-nom {
-    font-family: var(--texte);
-    font-size: var(--t-petit);
-    font-weight: var(--g-semi);
-    letter-spacing: var(--l-label);
-    text-transform: uppercase;
+@media (max-width: 560px) {
+    .barre-contact-libelle {
+        display: none;
+    }
 }
 
-.entete-droite {
-    display: flex;
-    align-items: center;
-    gap: var(--e5);
-}
-
-.nav-principale ul {
-    display: flex;
-    gap: var(--e5);
-}
-
-.nav-principale a {
-    position: relative;
-    font-size: var(--t-petit);
-    color: var(--encre-3);
-    padding-block: var(--e1);
-    transition: color var(--d-vif) var(--courbe);
-}
-
-.nav-principale a:hover,
-.nav-principale a.est-active {
-    color: var(--encre);
-}
-
-/* Le trait sous le lien de la section en cours. On anime
-   scaleX plutôt que la largeur : une transformation est
-   calculée par la carte graphique, une largeur oblige le
-   navigateur à refaire toute la mise en page. */
-.nav-principale a::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 1px;
-    background: var(--accent);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform var(--d-base) var(--courbe);
-}
-
-.nav-principale a.est-active::after {
-    transform: scaleX(1);
-}
-
-/* Boutons ronds de l'en-tête : thème, menu. */
-.bouton-icone {
-    display: grid;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    border-radius: var(--r-rond);
-    border: 1px solid var(--trait);
-    color: var(--encre-2);
-    transition: border-color var(--d-vif) var(--courbe),
-                color var(--d-vif) var(--courbe),
-                background var(--d-vif) var(--courbe);
-}
-
-.bouton-icone:hover {
-    border-color: var(--trait-fort);
-    color: var(--encre);
-    background: var(--surface);
-}
-
-/* Une seule des deux icônes du bouton de thème est affichée.
-   On montre l'icône de la destination : en thème clair, on
-   propose la lune. */
-.icone-lune { display: none; }
-.icone-soleil { display: block; }
-:root[data-theme="dark"] .icone-lune { display: block; }
-:root[data-theme="dark"] .icone-soleil { display: none; }
-
-/* ------------------------------------------------------------
-   RYTHME DES SECTIONS
-   ------------------------------------------------------------
-   Beaucoup d'air entre les sections : c'est ce vide qui laisse
-   l'objet 3D exister entre deux blocs de texte.
-   ------------------------------------------------------------ */
-.contenu > section {
-    padding-inline: clamp(var(--e5), 5vw, var(--e9));
-    padding-block: clamp(var(--e9), 14vh, var(--e11));
-}
-
-.section-large {
-    max-width: 1320px;
-    margin-inline: auto;
-}
-
-/* En-tête de section : le numéro et le titre.
-   Le numéro est en <span> à l'intérieur du <h2> et non dans un
-   élément à part : il fait partie du titre annoncé. */
-.section-titre {
-    display: flex;
-    align-items: baseline;
-    gap: var(--e4);
-    margin-bottom: var(--e8);
-}
-
-.section-titre .numero {
-    font-family: var(--texte);
-    font-size: var(--t-micro);
-    font-weight: var(--g-semi);
-    letter-spacing: var(--l-label);
-    color: var(--accent);
-    font-variant-numeric: tabular-nums;
-
-    /* Le numéro ne doit jamais se retrouver seul sur sa ligne. */
-    flex-shrink: 0;
-    transform: translateY(-0.55em);
-}
-
-/* ------------------------------------------------------------
+/* ============================================================
    ACCUEIL
-   ------------------------------------------------------------ */
+   ============================================================
+   Le premier écran. Il occupe toute la hauteur visible, moins
+   rien : on veut que le nom tienne seul à l'écran.
+
+   100svh et non 100vh : sur mobile, vh compte la barre
+   d'adresse du navigateur même quand elle est rétractée, ce qui
+   décale le contenu vers le bas. svh prend la plus petite des
+   deux hauteurs. */
 .accueil {
-    min-height: 100vh;
-    min-height: 100svh;   /* sur mobile, hors barres du navigateur */
+    min-height: 100svh;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-
-    /* On laisse la place de l'en-tête fixe en haut. */
-    padding-top: clamp(var(--e9), 16vh, var(--e10)) !important;
-    padding-bottom: clamp(var(--e6), 6vh, var(--e8)) !important;
+    padding-block: calc(var(--e8) + 56px) var(--e8);
 }
 
 .accueil-haut {
     display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: var(--e5);
     flex-wrap: wrap;
+    gap: var(--e4) var(--e8);
+    justify-content: space-between;
+    font-size: var(--t-micro);
+    font-weight: var(--g-moyen);
+    letter-spacing: var(--l-label);
+    text-transform: uppercase;
+    color: var(--encre-3);
+    padding-block-end: var(--e5);
+    border-block-end: 1px solid var(--trait);
 }
 
-/* Le nom, en très grand. C'est la seule pièce typographique de
-   cette taille sur le site : elle ne se répète nulle part. */
-.accueil-nom {
-    font-family: var(--titre);
+.accueil-titre {
+    /* Le nom. Deux lignes, chacune animée séparément. */
     font-size: var(--t-geant);
+    font-weight: var(--g-gras);
     line-height: var(--i-geant);
     letter-spacing: var(--l-geant);
-    font-weight: var(--g-normal);
+    font-variation-settings: 'wdth' var(--large-geant);
+    text-transform: uppercase;
     margin-block: auto;
+    padding-block: var(--e7);
 }
 
-.accueil-nom span {
+/* Chaque ligne du nom est un bloc : indispensable pour que la
+   révélation puisse les décaler l'une par rapport à l'autre.
+   Le masque de la montée est porté par les enveloppes .mot, pas
+   ici : un overflow posé sur la ligne couperait les jambages. */
+.accueil-ligne {
     display: block;
 }
 
-/* La deuxième ligne est décalée et en italique : le décalage
-   crée un déséquilibre volontaire qui empêche le bloc de
-   ressembler à un logo centré. */
-.accueil-nom .ligne-2 {
-    font-style: italic;
-    padding-left: clamp(var(--e5), 9vw, var(--e10));
-    color: var(--accent);
+/* La deuxième ligne est décalée vers la droite : le nom fait un
+   escalier plutôt qu'un pavé. */
+.accueil-ligne--decalee {
+    padding-inline-start: 0.14em;
+    color: var(--encre-2);
 }
 
 .accueil-bas {
     display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: var(--e7);
     flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--e7);
+    padding-block-start: var(--e5);
+    border-block-start: 1px solid var(--trait);
 }
 
 .accueil-accroche {
-    max-width: 34ch;
     font-size: var(--t-lead);
     line-height: var(--i-serre);
     color: var(--encre-2);
-    letter-spacing: -0.01em;
+    max-width: 34ch;
+    text-wrap: balance;
 }
 
-/* Invitation à descendre. Le trait s'étire en boucle. */
-.indice-scroll {
+/* Indicateur de défilement : un trait qui descend en boucle. */
+.accueil-indicateur {
     display: flex;
     align-items: center;
     gap: var(--e3);
-    color: var(--encre-3);
     font-size: var(--t-micro);
-    font-weight: var(--g-semi);
     letter-spacing: var(--l-label);
     text-transform: uppercase;
+    color: var(--encre-3);
 }
 
-.indice-scroll::after {
-    content: '';
-    width: 56px;
-    height: 1px;
+.accueil-indicateur span {
+    position: relative;
+    display: block;
+    width: 1px;
+    height: 44px;
     background: var(--trait-fort);
-    transform-origin: left;
-    animation: etirer 2.6s var(--courbe) infinite;
+    overflow: hidden;
 }
 
-@keyframes etirer {
-    0%, 100% { transform: scaleX(0.25); opacity: 0.4; }
-    50%      { transform: scaleX(1);    opacity: 1; }
+.accueil-indicateur span::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    height: 40%;
+    background: var(--accent);
+    animation: descendre 2.4s var(--courbe) infinite;
 }
 
-/* ------------------------------------------------------------
-   GRILLE À DEUX COLONNES
-   ------------------------------------------------------------
-   Employée par « À propos » et « Parcours » : un intitulé court
-   à gauche, le contenu à droite. En dessous de 900 px, tout
-   repasse en une seule colonne.
-   ------------------------------------------------------------ */
-.duo {
+@keyframes descendre {
+    0%   { transform: translateY(-100%); }
+    100% { transform: translateY(250%); }
+}
+
+/* ============================================================
+   À PROPOS
+   ============================================================
+   Deux colonnes : le portrait à gauche, le texte à droite. Sous
+   1024 px, le portrait passe au-dessus et se bride en hauteur
+   pour ne pas repousser le texte hors de l'écran. */
+.apropos-corps {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--e7);
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--e9);
+    align-items: start;
 }
 
-@media (min-width: 900px) {
-    .duo {
-        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr);
-        gap: clamp(var(--e7), 6vw, var(--e9));
+.apropos-portrait {
+    position: relative;
+    border-radius: var(--r-grand);
+    overflow: hidden;
+    background: var(--surface);
+    aspect-ratio: 4 / 5;
+}
+
+.apropos-portrait img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.apropos-texte {
+    display: grid;
+    gap: var(--e5);
+    font-size: var(--t-base);
+    color: var(--encre-2);
+    max-width: var(--mesure);
+}
+
+/* La première phrase du bloc sert de chapô. */
+.apropos-chapo {
+    font-family: var(--titre);
+    font-size: var(--t-h3);
+    font-weight: var(--g-moyen);
+    line-height: var(--i-serre);
+    letter-spacing: var(--l-titre);
+    color: var(--encre);
+    max-width: 24ch;
+    margin-block-end: var(--e3);
+}
+
+/* Les trois chiffres sous le texte. */
+.apropos-reperes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e8);
+    margin-block-start: var(--e5);
+    padding-block-start: var(--e6);
+    border-block-start: 1px solid var(--trait);
+}
+
+.apropos-repere dt {
+    font-size: var(--t-micro);
+    letter-spacing: var(--l-label);
+    text-transform: uppercase;
+    color: var(--encre-3);
+    margin-block-end: var(--e2);
+}
+
+.apropos-repere dd {
+    font-family: var(--titre);
+    font-size: var(--t-h3);
+    font-weight: var(--g-gras);
+    font-variation-settings: 'wdth' var(--large-titre);
+    letter-spacing: var(--l-titre);
+    color: var(--encre);
+}
+
+@media (max-width: 1024px) {
+    .apropos-corps {
+        grid-template-columns: 1fr;
+        gap: var(--e7);
+    }
+
+    .apropos-portrait {
+        max-width: 380px;
+        aspect-ratio: 1 / 1;
     }
 }
 
-.duo-texte > p + p {
-    margin-top: var(--e4);
+/* ============================================================
+   PANNEAU DE CONTACT
+   ============================================================
+   Le seul grand aplat sombre de la page, en pleine largeur.
+   Il ferme le site comme le hero l'ouvre. */
+.panneau-contact {
+    background: var(--bloc);
+    color: var(--sur-bloc);
+    border-radius: var(--r-grand);
+    padding: clamp(40px, 7vw, 112px);
+    display: grid;
+    gap: var(--e8);
 }
 
-.duo-texte p {
-    max-width: var(--mesure);
-    color: var(--encre-2);
-    line-height: var(--i-ample);
+.panneau-contact .section-etiquette {
+    color: var(--sur-bloc-2);
 }
 
-/* Énoncé court et large, en serif : sert de contrepoint aux
-   paragraphes. */
-.enonce {
-    font-family: var(--titre);
+.panneau-contact .section-etiquette::after {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+:root[data-theme="dark"] .panneau-contact .section-etiquette::after {
+    background: rgba(0, 0, 0, 0.2);
+}
+
+.panneau-titre {
     font-size: var(--t-h2);
+    font-weight: var(--g-gras);
+    font-variation-settings: 'wdth' var(--large-titre);
+    letter-spacing: var(--l-geant);
     line-height: var(--i-titre);
-    letter-spacing: var(--l-titre);
-    max-width: 18ch;
+    max-width: 16ch;
 }
 
-.enonce em {
-    color: var(--accent);
-}
-
-/* ------------------------------------------------------------
-   PIED DE PAGE
-   ------------------------------------------------------------ */
-.pied {
-    border-top: 1px solid var(--trait);
-    padding: var(--e7) clamp(var(--e5), 5vw, var(--e9));
-    margin-top: var(--e8);
-
+.panneau-actions {
     display: flex;
+    flex-wrap: wrap;
+    gap: var(--e4);
+    align-items: center;
+}
+
+/* ============================================================
+   PIED DE PAGE
+   ============================================================ */
+.pied {
+    border-block-start: 1px solid var(--trait);
+    padding-block: var(--e7);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e4) var(--e7);
     justify-content: space-between;
     align-items: center;
-    gap: var(--e5);
-    flex-wrap: wrap;
-
     font-size: var(--t-petit);
     color: var(--encre-3);
 }
 
-.pied a:hover {
-    color: var(--encre);
+.pied-liens {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e5);
 }
 
-/* ------------------------------------------------------------
-   RETOUR EN HAUT
-   ------------------------------------------------------------ */
-.vers-haut {
-    position: fixed;
-    right: clamp(var(--e4), 3vw, var(--e6));
-    bottom: clamp(var(--e4), 3vw, var(--e6));
-    z-index: 20;
+.pied-liens a {
+    transition: color var(--d-vif) var(--courbe);
+}
 
-    display: grid;
-    place-items: center;
-    width: 42px;
-    height: 42px;
-    border-radius: var(--r-rond);
-    border: 1px solid var(--trait);
-    background: var(--fond);
+.pied-liens a:hover {
+    color: var(--accent);
+}
+
+/* ============================================================
+   MISE EN PAGE DES FICHES PROJET
+   ============================================================
+   Une colonne de lecture centrée, plus étroite que la page
+   d'accueil : une fiche se lit, elle ne s'explore pas. */
+.fiche {
+    width: 100%;
+    max-width: 1100px;
+    margin-inline: auto;
+    padding-inline: var(--marge);
+    padding-block: calc(var(--e9) + 56px) var(--souffle);
+}
+
+.fiche-fil {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--e3);
+    font-size: var(--t-micro);
+    letter-spacing: var(--l-label);
+    text-transform: uppercase;
+    color: var(--encre-3);
+    margin-block-end: var(--e7);
+}
+
+.fiche-fil a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--e2);
+    transition: color var(--d-vif) var(--courbe);
+}
+
+.fiche-fil a:hover {
+    color: var(--accent);
+}
+
+.fiche h1 {
+    font-size: clamp(42px, 7vw, 108px);
+    font-weight: var(--g-gras);
+    font-variation-settings: 'wdth' var(--large-geant);
+    letter-spacing: var(--l-geant);
+    line-height: var(--i-geant);
+    text-transform: uppercase;
+    margin-block-end: var(--e5);
+}
+
+.fiche-chapo {
+    font-size: var(--t-lead);
+    line-height: var(--i-serre);
     color: var(--encre-2);
-
-    opacity: 0;
-    transform: translateY(12px);
-    pointer-events: none;
-    transition: opacity var(--d-base) var(--courbe),
-                transform var(--d-base) var(--courbe),
-                border-color var(--d-vif) var(--courbe);
+    max-width: 48ch;
+    margin-block-end: var(--e8);
 }
 
-.vers-haut.est-visible {
-    opacity: 1;
-    transform: translateY(0);
-    pointer-events: auto;
+.fiche-meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: var(--e5);
+    padding-block: var(--e6);
+    border-block: 1px solid var(--trait);
+    margin-block-end: var(--e6);
 }
 
-.vers-haut:hover {
-    border-color: var(--trait-fort);
+.fiche-meta dt {
+    font-size: var(--t-micro);
+    letter-spacing: var(--l-label);
+    text-transform: uppercase;
+    color: var(--encre-3);
+    margin-block-end: var(--e2);
+}
+
+.fiche-meta dd {
+    font-family: var(--titre);
+    font-size: var(--t-h3);
+    font-weight: var(--g-semi);
+    font-variation-settings: 'wdth' var(--large-titre);
+    letter-spacing: var(--l-titre);
+}
+
+.fiche-etiquettes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e2);
+    margin-block-end: var(--e8);
+}
+
+.fiche-bloc {
+    margin-block-end: var(--e8);
+    max-width: var(--mesure);
+}
+
+.fiche-bloc h2 {
+    font-size: var(--t-h3);
+    font-weight: var(--g-gras);
+    margin-block-end: var(--e4);
+}
+
+.fiche-bloc p + p {
+    margin-block-start: var(--e4);
+}
+
+.fiche-bloc ul {
+    display: grid;
+    gap: var(--e3);
+    margin-block-start: var(--e4);
+}
+
+.fiche-bloc li {
+    position: relative;
+    padding-inline-start: var(--e5);
+    color: var(--encre-2);
+}
+
+.fiche-bloc li::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: 0.65em;
+    width: 7px;
+    height: 1px;
+    background: var(--accent);
+}
+
+/* Navigation projet précédent / suivant. */
+.fiche-suite {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--e5);
+    padding-block-start: var(--e7);
+    border-block-start: 1px solid var(--trait);
+}
+
+.fiche-suite a {
+    display: grid;
+    gap: var(--e2);
+    font-size: var(--t-micro);
+    letter-spacing: var(--l-label);
+    text-transform: uppercase;
+    color: var(--encre-3);
+    transition: color var(--d-vif) var(--courbe);
+}
+
+.fiche-suite a strong {
+    font-family: var(--titre);
+    font-size: var(--t-h3);
+    font-weight: var(--g-gras);
+    font-variation-settings: 'wdth' var(--large-titre);
+    letter-spacing: var(--l-titre);
+    text-transform: none;
     color: var(--encre);
+    transition: color var(--d-vif) var(--courbe);
 }
 
-/* ------------------------------------------------------------
-   RÉVÉLATIONS AU SCROLL
-   ------------------------------------------------------------
-   Classe posée par interface.js sur les blocs à révéler. Le
-   décalage est un déplacement discret : une apparition qui vient
-   de trop loin donne l'impression d'attendre.
-   ------------------------------------------------------------ */
-.reveler {
-    opacity: 0;
-    transform: translateY(18px);
-    transition: opacity var(--d-lent) var(--courbe),
-                transform var(--d-lent) var(--courbe);
+.fiche-suite a:hover,
+.fiche-suite a:hover strong {
+    color: var(--accent);
 }
 
-.reveler.est-visible {
-    opacity: 1;
-    transform: none;
+/* La seconde entrée de la navigation de fin est alignée à
+   droite : elle pointe vers l'avant. Anciennement un style en
+   ligne, remonté ici. */
+.fiche-suite-droite {
+    text-align: end;
 }
 
-/* Sans JavaScript, rien n'ajoute la classe .est-visible : le
-   contenu resterait invisible pour toujours. La classe .js est
-   posée par le script en ligne du <head>, donc cette règle ne
-   s'applique que lorsque le JavaScript a bien démarré. */
-html:not(.js) .reveler {
-    opacity: 1;
-    transform: none;
-}
-
-/* ------------------------------------------------------------
-   NAVIGATION EN PETIT ÉCRAN
-   ------------------------------------------------------------
-   Sous 760 px, la navigation passe dans un panneau déroulant
-   ouvert par le bouton menu.
-   ------------------------------------------------------------ */
-.menu-bascule {
-    display: none;
-}
-
-@media (max-width: 759px) {
-    .menu-bascule {
-        display: grid;
+@media (max-width: 640px) {
+    .fiche-suite {
+        grid-template-columns: 1fr;
     }
 
-    .nav-principale {
-        position: absolute;
-        top: 100%;
-        left: 0;
-        right: 0;
-
-        background: var(--fond);
-        border-bottom: 1px solid var(--trait);
-        padding: var(--e5) clamp(var(--e5), 4vw, var(--e8)) var(--e6);
-
-        /* Replié : on n'utilise ni display:none ni visibility,
-           pour garder une transition. pointer-events coupe
-           l'interaction, et le HTML porte inert quand c'est
-           supporté (voir interface.js). */
-        opacity: 0;
-        transform: translateY(-8px);
-        pointer-events: none;
-        transition: opacity var(--d-vif) var(--courbe),
-                    transform var(--d-vif) var(--courbe);
-    }
-
-    .nav-principale.est-ouverte {
-        opacity: 1;
-        transform: translateY(0);
-        pointer-events: auto;
-    }
-
-    .nav-principale ul {
-        flex-direction: column;
-        gap: var(--e4);
-    }
-
-    .nav-principale a {
-        font-size: var(--t-base);
-    }
-
-    .accueil-bas {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: var(--e5);
+    .fiche-suite-droite {
+        text-align: start;
     }
 }

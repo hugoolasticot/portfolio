@@ -1,0 +1,141 @@
+/* ============================================================
+   ANIMATIONS
+   ============================================================
+   Ce fichier ne contient que ce qui relève du mouvement : les
+   états de départ des révélations, le découpage du texte, et
+   les transitions entre pages.
+
+   La chorégraphie elle-même (quand, dans quel ordre, à quelle
+   vitesse) est écrite dans assets/js/scroll.js. Le CSS pose les
+   états, le JS les joue.
+   ============================================================ */
+
+/* ============================================================
+   TEXTE DÉCOUPÉ
+   ============================================================
+   Les titres animés mot par mot sont découpés par scroll.js :
+   chaque mot est enveloppé dans un <span class="mot"> qui
+   contient lui-même un <span> déplaçable.
+
+   Le masque est porté par l'enveloppe (overflow: hidden) et le
+   mouvement par l'enfant : le mot monte depuis sous la ligne de
+   base, comme s'il sortait du papier.
+
+   Le texte reste intégralement dans le DOM et dans l'ordre de
+   lecture : un lecteur d'écran lit la phrase normalement. */
+.mot {
+    display: inline-block;
+    overflow: hidden;
+    /* Le dépassement des jambages (p, g, j) serait coupé par le
+       masque : on rend un peu de place en bas et on la reprend
+       en marge négative pour ne pas fausser l'interligne. */
+    padding-block-end: 0.12em;
+    margin-block-end: -0.12em;
+    vertical-align: bottom;
+}
+
+.mot > span {
+    display: inline-block;
+    will-change: transform;
+}
+
+/* État de départ, posé seulement si le JavaScript est actif. */
+.js .mot > span {
+    transform: translateY(105%);
+}
+
+/* ============================================================
+   RÉVÉLATIONS AU SCROLL
+   ============================================================
+   `.reveler` marque un bloc à faire apparaître. Son opacité de
+   départ est posée dans base.css (sous .js uniquement) ; le
+   décalage vertical est ici.
+
+   data-reveler="..." permet de varier le geste sans écrire une
+   classe par cas. */
+.js .reveler {
+    transform: translateY(28px);
+}
+
+.js .reveler[data-reveler="gauche"] {
+    transform: translateX(-32px);
+}
+
+.js .reveler[data-reveler="echelle"] {
+    transform: scale(0.96);
+}
+
+/* Un bloc déjà révélé ne doit plus porter will-change : laisser
+   une couche GPU allouée sur des dizaines d'éléments coûte plus
+   cher que l'animation elle-même. scroll.js retire la classe à
+   la fin de chaque révélation. */
+.reveler--fini {
+    will-change: auto;
+}
+
+/* ============================================================
+   PARALLAXE
+   ============================================================
+   L'image bouge un peu moins vite que la page. L'amplitude est
+   volontairement faible : au-delà d'une vingtaine de pixels,
+   l'effet se remarque et devient un gadget.
+
+   L'élément est agrandi de quelques pour cent pour que le
+   déplacement ne découvre jamais le bord de la boîte. */
+.parallaxe {
+    scale: 1.08;
+    will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .parallaxe {
+        scale: 1;
+        transform: none !important;
+    }
+}
+
+/* ============================================================
+   TRANSITIONS ENTRE PAGES
+   ============================================================
+   L'API View Transitions fait le fondu entre l'accueil et une
+   fiche projet sans une ligne de JavaScript. Les navigateurs
+   qui ne la connaissent pas ignorent simplement le bloc et
+   naviguent normalement : c'est de l'amélioration progressive
+   au sens strict.
+   ============================================================ */
+@view-transition {
+    navigation: auto;
+}
+
+/* Le fondu par défaut est un peu sec ; on l'allonge et on lui
+   donne la courbe du site. */
+::view-transition-old(root) {
+    animation: sortie-page 0.28s var(--courbe) both;
+}
+
+::view-transition-new(root) {
+    animation: entree-page 0.42s var(--courbe) both;
+}
+
+@keyframes sortie-page {
+    to { opacity: 0; }
+}
+
+@keyframes entree-page {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* La barre de navigation ne doit pas clignoter d'une page à
+   l'autre : on lui donne un nom, le navigateur la traite comme
+   un élément persistant et la laisse en place. */
+.barre-pilule {
+    view-transition-name: barre;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+        animation: none;
+    }
+}
